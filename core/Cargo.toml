@@ -1,0 +1,19 @@
+[package]
+name = "everyname-core"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Stores personal names unchanged: validation, search keys, sort form"
+publish = false
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+icu_casemap = "2.4.0"
+icu_normalizer = "2.4.0"
+icu_properties = "2.4.0"
+
+[dev-dependencies]
+proptest = "1.12.0"
+serde_json = "1.0.157"

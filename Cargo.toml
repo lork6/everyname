@@ -1,0 +1,7 @@
+[workspace]
+resolver = "2"
+members = ["core", "bindings/javascript"]
+
+[profile.release]
+lto = true
+opt-level = "s"

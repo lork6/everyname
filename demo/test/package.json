@@ -1,0 +1,9 @@
+{
+  "name": "everyname-demo-test",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
