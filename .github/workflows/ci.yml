@@ -1,9 +1,9 @@
 name: Tests and demo
 
+# Started by hand only: GitHub Actions is not available for this repository at the moment, so the
+# checks are run with tools/test_all.sh. To turn this on, add `pull_request:` and
+# `push: {branches: [main]}` below.
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:

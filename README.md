@@ -2,7 +2,7 @@
 
 An open-source layer that stores personal names from any culture unchanged and fits next to existing databases.
 
-**[Try it in your browser](https://lork6.github.io/everyname/)** (in Hungarian for now): enter a name and see how it is stored, sorted and searched. The name never leaves your browser.
+The `demo/` page (in Hungarian for now) lets you enter a name and see how it is stored, sorted and searched. The name never leaves your browser. [How to run it](#demo-page).
 
 ## Status
 
@@ -21,7 +21,15 @@ Early prototype. The shared core works, but there is no database adapter or fini
 
 ## Tests
 
-They run on GitHub for every change. The demo page is updated only if all of them pass.
+One command runs everything, including PostgreSQL and the demo page in a real browser:
+
+```
+tools/test_all.sh
+```
+
+Run it before every pull request and paste the summary it prints into the description. The header of the script lists what it needs. GitHub Actions is set up in `.github/workflows/ci.yml` but is only started by hand for now.
+
+The checks one by one:
 
 ```
 cargo test -p everyname-core                   # the core
@@ -32,13 +40,13 @@ python3 tools/mutate.py                        # checks that broken rules are ca
 python3 tools/compare.py                       # compares the core with the reference
 ```
 
-The demo page locally:
+## Demo page
 
 ```
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.131 --locked
-demo/build.sh && python3 -m http.server -d _site
-npm ci --prefix demo/test && node demo/test/site.mjs    # needs Chrome installed
+demo/build.sh && python3 -m http.server -d _site    # then open http://localhost:8000
+npm ci --prefix demo/test && node demo/test/site.mjs    # checks the page, needs Chrome installed
 ```
 
 ## Adding a test name
