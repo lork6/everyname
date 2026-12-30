@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "cases": [
+    {
+      "id": "empty",
+      "expected_error": "empty",
+      "input": ""
+    },
+    {
+      "id": "only-space",
+      "expected_error": "empty",
+      "input": "   "
+    },
+    {
+      "id": "only-invisible",
+      "expected_error": "empty",
+      "input": "\u200b\u200d"
+    },
+    {
+      "id": "only-punctuation",
+      "expected_error": "empty",
+      "input": "..."
+    },
+    {
+      "id": "nul",
+      "expected_error": "control_character",
+      "input": "Anna\u0000"
+    },
+    {
+      "id": "newline",
+      "expected_error": "control_character",
+      "input": "Anna\nadmin logged in"
+    },
+    {
+      "id": "tab",
+      "expected_error": "control_character",
+      "input": "Anna\tKov\u00e1cs"
+    },
+    {
+      "id": "escape",
+      "expected_error": "control_character",
+      "input": "\u001b[31mAnna"
+    },
+    {
+      "id": "line-separator",
+      "expected_error": "control_character",
+      "input": "Anna\u2028Kov\u00e1cs"
+    },
+    {
+      "id": "invalid-utf8",
+      "expected_error": "invalid_encoding",
+      "input_hex": "4b6f76e16373"
+    },
+    {
+      "id": "overlong-utf8",
+      "expected_error": "invalid_encoding",
+      "input_hex": "c0a7"
+    },
+    {
+      "id": "utf8-surrogate",
+      "expected_error": "invalid_encoding",
+      "input_hex": "eda080"
+    },
+    {
+      "id": "too-long",
+      "expected_error": "too_long",
+      "input_repeat": [
+        "a",
+        1001
+      ]
+    }
+  ]
+}

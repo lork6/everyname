@@ -1,0 +1,1496 @@
+{
+  "format": 1,
+  "key_version": 1,
+  "cases": [
+    {
+      "id": "ja-mononym",
+      "checks": "Egyetlen név, vezetéknév nélkül",
+      "name": {
+        "full_name": "徳仁",
+        "locale": "ja",
+        "reading": "なるひと"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "徳仁",
+          "徳",
+          "なるひと",
+          "ナルヒト"
+        ],
+        "not_found_by": [
+          "仁徳"
+        ],
+        "sort_as": "なるひと",
+        "legacy": {
+          "first_name": "",
+          "last_name": "徳仁"
+        }
+      }
+    },
+    {
+      "id": "id-mononym",
+      "checks": "Egyetlen név latin betűvel",
+      "name": {
+        "full_name": "Suharto",
+        "locale": "id",
+        "parts": {
+          "given": "Suharto"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "suharto",
+          "SUHARTO"
+        ],
+        "not_found_by": [
+          "sukarno"
+        ],
+        "sort_as": "Suharto",
+        "legacy": {
+          "first_name": "",
+          "last_name": "Suharto"
+        }
+      }
+    },
+    {
+      "id": "en-apostrophe-straight",
+      "checks": "Egyenes aposztróf",
+      "name": {
+        "full_name": "Pat O'Brian",
+        "locale": "en-IE",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Pat",
+          "surname": "O'Brian"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "obrian",
+          "O'Brian",
+          "O’Brian",
+          "pat obrian",
+          "o'brian pat"
+        ],
+        "not_found_by": [
+          "bryant"
+        ],
+        "sort_as": "O'Brian Pat",
+        "legacy": {
+          "first_name": "Pat",
+          "last_name": "O'Brian"
+        }
+      }
+    },
+    {
+      "id": "en-apostrophe-curly",
+      "checks": "Íves aposztróf, nem cserélődik egyenesre",
+      "name": {
+        "full_name": "Pat O’Brian",
+        "locale": "en-IE",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Pat",
+          "surname": "O’Brian"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "obrian",
+          "O'Brian"
+        ],
+        "not_found_by": [
+          "brien"
+        ],
+        "sort_as": "O’Brian Pat",
+        "legacy": {
+          "first_name": "Pat",
+          "last_name": "O’Brian"
+        }
+      }
+    },
+    {
+      "id": "ga-fada",
+      "checks": "Ír név szóközzel és ékezettel",
+      "name": {
+        "full_name": "Seán Ó Briain",
+        "locale": "ga",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Seán",
+          "surname": "Ó Briain"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "sean o briain",
+          "obriain",
+          "ó briain"
+        ],
+        "not_found_by": [
+          "obrian"
+        ],
+        "sort_as": "Ó Briain Seán",
+        "legacy": {
+          "first_name": "Seán",
+          "last_name": "Ó Briain"
+        }
+      }
+    },
+    {
+      "id": "en-scottish-mac",
+      "checks": "Belső nagybetű megmarad",
+      "name": {
+        "full_name": "Fiona MacDonald",
+        "locale": "en-GB",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Fiona",
+          "surname": "MacDonald"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "macdonald",
+          "MACDONALD fiona"
+        ],
+        "not_found_by": [
+          "mcdonald"
+        ],
+        "sort_as": "MacDonald Fiona",
+        "legacy": {
+          "first_name": "Fiona",
+          "last_name": "MacDonald"
+        }
+      }
+    },
+    {
+      "id": "hu-surname-first",
+      "checks": "Vezetéknév elöl, ékezet",
+      "name": {
+        "full_name": "Kovács Anna",
+        "locale": "hu",
+        "name_order": "surnameFirst",
+        "parts": {
+          "surname": "Kovács",
+          "given": "Anna"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "kovacs",
+          "anna",
+          "Anna Kovács",
+          "kovács a"
+        ],
+        "not_found_by": [
+          "kovats"
+        ],
+        "sort_as": "Kovács Anna",
+        "legacy": {
+          "first_name": "Anna",
+          "last_name": "Kovács"
+        }
+      }
+    },
+    {
+      "id": "hu-long-accents",
+      "checks": "Hosszú magyar ékezetek (ű, ő)",
+      "name": {
+        "full_name": "Szűcs Győző",
+        "locale": "hu",
+        "name_order": "surnameFirst",
+        "parts": {
+          "surname": "Szűcs",
+          "given": "Győző"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "szucs",
+          "gyozo"
+        ],
+        "not_found_by": [
+          "szuts"
+        ],
+        "sort_as": "Szűcs Győző",
+        "legacy": {
+          "first_name": "Győző",
+          "last_name": "Szűcs"
+        }
+      }
+    },
+    {
+      "id": "hu-married",
+      "checks": "Magyar asszonynév, részek nélkül: a rendszer nem találgat",
+      "name": {
+        "full_name": "Kovács Istvánné Nagy Ilona",
+        "locale": "hu"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "nagy ilona",
+          "istvanne"
+        ],
+        "not_found_by": [
+          "kovacsne"
+        ],
+        "sort_as": "Kovács Istvánné Nagy Ilona",
+        "legacy": {
+          "first_name": "",
+          "last_name": "Kovács Istvánné Nagy Ilona"
+        }
+      }
+    },
+    {
+      "id": "hu-hyphen",
+      "checks": "Kötőjeles vezetéknév",
+      "name": {
+        "full_name": "Kiss-Nagy Réka",
+        "locale": "hu",
+        "name_order": "surnameFirst",
+        "parts": {
+          "surname": "Kiss-Nagy",
+          "given": "Réka"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "kiss",
+          "nagy",
+          "kissnagy",
+          "kiss nagy",
+          "kiss-nagy"
+        ],
+        "not_found_by": [
+          "kisreka"
+        ],
+        "sort_as": "Kiss-Nagy Réka",
+        "legacy": {
+          "first_name": "Réka",
+          "last_name": "Kiss-Nagy"
+        }
+      }
+    },
+    {
+      "id": "es-two-surnames",
+      "checks": "Két vezetéknév",
+      "name": {
+        "full_name": "Gabriel García Márquez",
+        "locale": "es",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Gabriel",
+          "surname": "García",
+          "surname2": "Márquez"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "garcia",
+          "marquez",
+          "garcia marquez gabriel"
+        ],
+        "not_found_by": [
+          "garces"
+        ],
+        "sort_as": "García Márquez Gabriel",
+        "legacy": {
+          "first_name": "Gabriel",
+          "last_name": "García Márquez"
+        }
+      }
+    },
+    {
+      "id": "pt-particle",
+      "checks": "Névelőtag és több vezetéknév",
+      "name": {
+        "full_name": "Maria dos Santos Silva",
+        "locale": "pt",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Maria",
+          "surname_prefix": "dos",
+          "surname": "Santos",
+          "surname2": "Silva"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "santos",
+          "silva maria"
+        ],
+        "not_found_by": [
+          "santoro"
+        ],
+        "sort_as": "Santos Silva Maria dos",
+        "legacy": {
+          "first_name": "Maria",
+          "last_name": "dos Santos Silva"
+        }
+      }
+    },
+    {
+      "id": "is-patronymic",
+      "checks": "Apai név, utónév szerinti rendezés",
+      "name": {
+        "full_name": "Björk Guðmundsdóttir",
+        "locale": "is",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Björk",
+          "surname": "Guðmundsdóttir"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "bjork",
+          "gudmundsdottir",
+          "bjoerk"
+        ],
+        "not_found_by": [
+          "gundmund"
+        ],
+        "sort_as": "Björk Guðmundsdóttir",
+        "legacy": {
+          "first_name": "Björk",
+          "last_name": "Guðmundsdóttir"
+        }
+      }
+    },
+    {
+      "id": "is-thorn",
+      "checks": "Izlandi betűk: Þ és Æ",
+      "name": {
+        "full_name": "Þór Ægisson",
+        "locale": "is",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Þór",
+          "surname": "Ægisson"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "thor",
+          "aegisson"
+        ],
+        "not_found_by": [
+          "tor"
+        ],
+        "sort_as": "Þór Ægisson",
+        "legacy": {
+          "first_name": "Þór",
+          "last_name": "Ægisson"
+        }
+      }
+    },
+    {
+      "id": "nl-prefix",
+      "checks": "Kisbetűs névelőtag",
+      "name": {
+        "full_name": "Ludwig van Beethoven",
+        "locale": "de",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Ludwig",
+          "surname_prefix": "van",
+          "surname": "Beethoven"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "beethoven",
+          "van beethoven",
+          "ludwig van"
+        ],
+        "not_found_by": [
+          "bethoven"
+        ],
+        "sort_as": "Beethoven Ludwig van",
+        "legacy": {
+          "first_name": "Ludwig",
+          "last_name": "van Beethoven"
+        }
+      }
+    },
+    {
+      "id": "de-umlaut",
+      "checks": "Német umlaut kétféle átírással",
+      "name": {
+        "full_name": "Jürgen Müller",
+        "locale": "de",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Jürgen",
+          "surname": "Müller"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "muller",
+          "mueller",
+          "juergen mueller"
+        ],
+        "not_found_by": [
+          "miller"
+        ],
+        "sort_as": "Müller Jürgen",
+        "legacy": {
+          "first_name": "Jürgen",
+          "last_name": "Müller"
+        }
+      }
+    },
+    {
+      "id": "de-sharp-s",
+      "checks": "ß mint ss",
+      "name": {
+        "full_name": "Jonas Groß",
+        "locale": "de",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Jonas",
+          "surname": "Groß"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "gross",
+          "groß",
+          "GROSS"
+        ],
+        "not_found_by": [
+          "gros jonas x"
+        ],
+        "sort_as": "Groß Jonas",
+        "legacy": {
+          "first_name": "Jonas",
+          "last_name": "Groß"
+        }
+      }
+    },
+    {
+      "id": "da-o-slash",
+      "checks": "Dán betűk",
+      "name": {
+        "full_name": "Søren Ågård",
+        "locale": "da",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Søren",
+          "surname": "Ågård"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "soren",
+          "soeren",
+          "agard",
+          "aagaard"
+        ],
+        "not_found_by": [
+          "saren"
+        ],
+        "sort_as": "Ågård Søren",
+        "legacy": {
+          "first_name": "Søren",
+          "last_name": "Ågård"
+        }
+      }
+    },
+    {
+      "id": "pl-l-stroke",
+      "checks": "Áthúzott ł",
+      "name": {
+        "full_name": "Łukasz Wałęsa",
+        "locale": "pl",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Łukasz",
+          "surname": "Wałęsa"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "lukasz",
+          "walesa"
+        ],
+        "not_found_by": [
+          "wales b"
+        ],
+        "sort_as": "Wałęsa Łukasz",
+        "legacy": {
+          "first_name": "Łukasz",
+          "last_name": "Wałęsa"
+        }
+      }
+    },
+    {
+      "id": "tr-dotless-i",
+      "checks": "Török ı és İ",
+      "name": {
+        "full_name": "Işıl İnan",
+        "locale": "tr",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Işıl",
+          "surname": "İnan"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "isil",
+          "inan",
+          "ISIL"
+        ],
+        "not_found_by": [
+          "asil"
+        ],
+        "sort_as": "İnan Işıl",
+        "legacy": {
+          "first_name": "Işıl",
+          "last_name": "İnan"
+        }
+      }
+    },
+    {
+      "id": "cs-feminine",
+      "checks": "Női vezetéknév-végződés megmarad",
+      "name": {
+        "full_name": "Jana Nováková",
+        "locale": "cs",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Jana",
+          "surname": "Nováková"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "novak",
+          "novakova"
+        ],
+        "not_found_by": [
+          "novacek"
+        ],
+        "sort_as": "Nováková Jana",
+        "legacy": {
+          "first_name": "Jana",
+          "last_name": "Nováková"
+        }
+      }
+    },
+    {
+      "id": "vi-stacked",
+      "checks": "Halmozott ékezetek, többtagú név",
+      "name": {
+        "full_name": "Nguyễn Thị Minh Khai",
+        "locale": "vi",
+        "name_order": "surnameFirst",
+        "parts": {
+          "surname": "Nguyễn",
+          "given": "Minh Khai",
+          "given2": "Thị"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "nguyen",
+          "thi minh khai",
+          "Minh Khai Nguyen"
+        ],
+        "not_found_by": [
+          "nguyet"
+        ],
+        "sort_as": "Nguyễn Minh Khai Thị",
+        "legacy": {
+          "first_name": "Minh Khai Thị",
+          "last_name": "Nguyễn"
+        }
+      }
+    },
+    {
+      "id": "vi-decomposed",
+      "checks": "Ugyanaz a név szétbontott kódolással, bájtra pontosan megmarad",
+      "name": {
+        "full_name": "Nguyễn",
+        "locale": "vi"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "nguyen",
+          "Nguyễn"
+        ],
+        "not_found_by": [
+          "nguyet"
+        ],
+        "sort_as": "Nguyễn",
+        "legacy": {
+          "first_name": "",
+          "last_name": "Nguyễn"
+        }
+      }
+    },
+    {
+      "id": "haw-okina",
+      "checks": "Hawaii ʻokina betű",
+      "name": {
+        "full_name": "Kaʻiulani",
+        "locale": "haw"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "kaiulani",
+          "Ka'iulani"
+        ],
+        "not_found_by": [
+          "kailani"
+        ],
+        "sort_as": "Kaʻiulani",
+        "legacy": {
+          "first_name": "",
+          "last_name": "Kaʻiulani"
+        }
+      }
+    },
+    {
+      "id": "zh-no-space",
+      "checks": "Szóköz nélküli kínai név",
+      "name": {
+        "full_name": "王小明",
+        "locale": "zh",
+        "name_order": "surnameFirst",
+        "parts": {
+          "surname": "王",
+          "given": "小明"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "王小明",
+          "王",
+          "小明",
+          "王 小明"
+        ],
+        "not_found_by": [
+          "小王"
+        ],
+        "sort_as": "王小明",
+        "legacy": {
+          "first_name": "小明",
+          "last_name": "王"
+        }
+      }
+    },
+    {
+      "id": "zh-latin-variant",
+      "checks": "Ugyanannak a személynek latin betűs alakja",
+      "name": {
+        "full_name": "Wang Xiaoming",
+        "locale": "zh-Latn",
+        "name_order": "surnameFirst",
+        "variant_of": "zh-no-space",
+        "parts": {
+          "surname": "Wang",
+          "given": "Xiaoming"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "wang",
+          "xiaoming wang"
+        ],
+        "not_found_by": [
+          "huang"
+        ],
+        "sort_as": "Wang Xiaoming",
+        "legacy": {
+          "first_name": "Xiaoming",
+          "last_name": "Wang"
+        }
+      }
+    },
+    {
+      "id": "ja-variant-kanji",
+      "checks": "Írásjegy-változat: tároláskor marad, kereséskor megtalálja az alapalak",
+      "name": {
+        "full_name": "髙橋太郎",
+        "locale": "ja",
+        "name_order": "surnameFirst",
+        "reading": "たかはし たろう",
+        "parts": {
+          "surname": "髙橋",
+          "given": "太郎"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "髙橋",
+          "高橋",
+          "高橋 太郎",
+          "太郎",
+          "たかはし",
+          "タカハシ"
+        ],
+        "not_found_by": [
+          "橋本"
+        ],
+        "sort_as": "たかはし たろう",
+        "legacy": {
+          "first_name": "太郎",
+          "last_name": "髙橋"
+        }
+      }
+    },
+    {
+      "id": "ja-base-kanji",
+      "checks": "Az alapalak nem cserélődik a változatra",
+      "name": {
+        "full_name": "高橋太郎",
+        "locale": "ja",
+        "name_order": "surnameFirst",
+        "reading": "たかはし たろう",
+        "parts": {
+          "surname": "高橋",
+          "given": "太郎"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "高橋",
+          "髙橋"
+        ],
+        "not_found_by": [
+          "橋本"
+        ],
+        "sort_as": "たかはし たろう",
+        "legacy": {
+          "first_name": "太郎",
+          "last_name": "高橋"
+        }
+      }
+    },
+    {
+      "id": "ja-supplementary",
+      "checks": "Négybájtos írásjegy (MySQL utf8 hibája)",
+      "name": {
+        "full_name": "𠮷野健",
+        "locale": "ja",
+        "name_order": "surnameFirst",
+        "reading": "よしの けん",
+        "parts": {
+          "surname": "𠮷野",
+          "given": "健"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "𠮷野",
+          "吉野",
+          "よしの"
+        ],
+        "not_found_by": [
+          "野村"
+        ],
+        "sort_as": "よしの けん",
+        "legacy": {
+          "first_name": "健",
+          "last_name": "𠮷野"
+        }
+      }
+    },
+    {
+      "id": "ja-dakuten",
+      "checks": "A が és か nem mosódik össze",
+      "name": {
+        "full_name": "ガンダ",
+        "locale": "ja"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "ガンダ",
+          "がんだ"
+        ],
+        "not_found_by": [
+          "カンタ"
+        ],
+        "sort_as": "ガンダ",
+        "legacy": {
+          "first_name": "",
+          "last_name": "ガンダ"
+        }
+      }
+    },
+    {
+      "id": "ko-hangul",
+      "checks": "Koreai név",
+      "name": {
+        "full_name": "김민준",
+        "locale": "ko",
+        "name_order": "surnameFirst",
+        "parts": {
+          "surname": "김",
+          "given": "민준"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "김민준",
+          "김"
+        ],
+        "not_found_by": [
+          "민김"
+        ],
+        "sort_as": "김민준",
+        "legacy": {
+          "first_name": "민준",
+          "last_name": "김"
+        }
+      }
+    },
+    {
+      "id": "ar-patronymic",
+      "checks": "Jobbról balra írás, leszármazást jelölő név",
+      "name": {
+        "full_name": "أحمد بن محمد",
+        "locale": "ar"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "احمد",
+          "أحمد",
+          "محمد"
+        ],
+        "not_found_by": [
+          "محمود"
+        ],
+        "sort_as": "أحمد بن محمد",
+        "legacy": {
+          "first_name": "",
+          "last_name": "أحمد بن محمد"
+        }
+      }
+    },
+    {
+      "id": "ar-vocalized",
+      "checks": "Magánhangzójelek megmaradnak, kereséshez nem kellenek",
+      "name": {
+        "full_name": "مُحَمَّد",
+        "locale": "ar"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "محمد"
+        ],
+        "not_found_by": [
+          "محمود"
+        ],
+        "sort_as": "مُحَمَّد",
+        "legacy": {
+          "first_name": "",
+          "last_name": "مُحَمَّد"
+        }
+      }
+    },
+    {
+      "id": "fa-zwnj",
+      "checks": "Perzsa láthatatlan kötőkarakter (ZWNJ), nem gyanús",
+      "name": {
+        "full_name": "علی‌رضا کریمی",
+        "locale": "fa",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "علی‌رضا",
+          "surname": "کریمی"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "علیرضا",
+          "كريمي",
+          "کریمی"
+        ],
+        "not_found_by": [
+          "رضا"
+        ],
+        "sort_as": "کریمی علی‌رضا",
+        "legacy": {
+          "first_name": "علی‌رضا",
+          "last_name": "کریمی"
+        }
+      }
+    },
+    {
+      "id": "he-geresh",
+      "checks": "Héber írásjel a névben",
+      "name": {
+        "full_name": "ז׳בוטינסקי",
+        "locale": "he"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "זבוטינסקי",
+          "ז'בוטינסקי"
+        ],
+        "not_found_by": [
+          "בוטינסקי"
+        ],
+        "sort_as": "ז׳בוטינסקי",
+        "legacy": {
+          "first_name": "",
+          "last_name": "ז׳בוטינסקי"
+        }
+      }
+    },
+    {
+      "id": "hi-devanagari",
+      "checks": "Hindi: a magánhangzójelek a név részei",
+      "name": {
+        "full_name": "प्रिया शर्मा",
+        "locale": "hi",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "प्रिया",
+          "surname": "शर्मा"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "प्रिया",
+          "शर्मा प्रिया"
+        ],
+        "not_found_by": [
+          "परय"
+        ],
+        "sort_as": "शर्मा प्रिया",
+        "legacy": {
+          "first_name": "प्रिया",
+          "last_name": "शर्मा"
+        }
+      }
+    },
+    {
+      "id": "ta-initial",
+      "checks": "Tamil kezdőbetű, nem vezetéknév",
+      "name": {
+        "full_name": "ச. கார்த்திக்",
+        "locale": "ta"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "கார்த்திக்"
+        ],
+        "not_found_by": [
+          "கர்த்திக்"
+        ],
+        "sort_as": "ச. கார்த்திக்",
+        "legacy": {
+          "first_name": "",
+          "last_name": "ச. கார்த்திக்"
+        }
+      }
+    },
+    {
+      "id": "th-given-sort",
+      "checks": "Thai: utónév szerinti rendezés",
+      "name": {
+        "full_name": "สมชาย ใจดี",
+        "locale": "th",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "สมชาย",
+          "surname": "ใจดี"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "สมชาย",
+          "ใจดี"
+        ],
+        "not_found_by": [
+          "สมหญิง"
+        ],
+        "sort_as": "สมชาย ใจดี",
+        "legacy": {
+          "first_name": "สมชาย",
+          "last_name": "ใจดี"
+        }
+      }
+    },
+    {
+      "id": "ru-patronymic",
+      "checks": "Apai név, ё betű",
+      "name": {
+        "full_name": "Фёдор Михайлович Достоевский",
+        "locale": "ru",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Фёдор",
+          "given2": "Михайлович",
+          "surname": "Достоевский"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "федор",
+          "достоевский",
+          "ФЁДОР"
+        ],
+        "not_found_by": [
+          "достоевская"
+        ],
+        "sort_as": "Достоевский Фёдор Михайлович",
+        "legacy": {
+          "first_name": "Фёдор Михайлович",
+          "last_name": "Достоевский"
+        }
+      }
+    },
+    {
+      "id": "el-tonos",
+      "checks": "Görög ékezet és szóvégi szigma",
+      "name": {
+        "full_name": "Νίκος Παπαδόπουλος",
+        "locale": "el",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Νίκος",
+          "surname": "Παπαδόπουλος"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "νικοσ",
+          "ΠΑΠΑΔΟΠΟΥΛΟΣ"
+        ],
+        "not_found_by": [
+          "παππασ"
+        ],
+        "sort_as": "Παπαδόπουλος Νίκος",
+        "legacy": {
+          "first_name": "Νίκος",
+          "last_name": "Παπαδόπουλος"
+        }
+      }
+    },
+    {
+      "id": "en-null",
+      "checks": "A Null egy valódi vezetéknév",
+      "name": {
+        "full_name": "Jennifer Null",
+        "locale": "en-US",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Jennifer",
+          "surname": "Null"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "null",
+          "jennifer null"
+        ],
+        "not_found_by": [
+          "nil"
+        ],
+        "sort_as": "Null Jennifer",
+        "legacy": {
+          "first_name": "Jennifer",
+          "last_name": "Null"
+        }
+      }
+    },
+    {
+      "id": "ko-one-letter",
+      "checks": "Egybetűs név, nem rövidítés",
+      "name": {
+        "full_name": "E",
+        "locale": "ko-Latn"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "e"
+        ],
+        "not_found_by": [
+          "i"
+        ],
+        "sort_as": "E",
+        "legacy": {
+          "first_name": "",
+          "last_name": "E"
+        }
+      }
+    },
+    {
+      "id": "en-digit",
+      "checks": "Szám a névben",
+      "name": {
+        "full_name": "Jon Blake Cusack 2.0",
+        "locale": "en-US",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Jon",
+          "given2": "Blake",
+          "surname": "Cusack",
+          "generation": "2.0"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "cusack",
+          "20"
+        ],
+        "not_found_by": [
+          "cusack 3"
+        ],
+        "sort_as": "Cusack Jon Blake",
+        "legacy": {
+          "first_name": "Jon Blake",
+          "last_name": "Cusack"
+        }
+      }
+    },
+    {
+      "id": "en-lowercase",
+      "checks": "Szándékosan kisbetűs név",
+      "name": {
+        "full_name": "bell hooks",
+        "locale": "en-US",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "bell",
+          "surname": "hooks"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "Bell Hooks"
+        ],
+        "not_found_by": [
+          "hocks"
+        ],
+        "sort_as": "hooks bell",
+        "legacy": {
+          "first_name": "bell",
+          "last_name": "hooks"
+        }
+      }
+    },
+    {
+      "id": "mixed-scripts-words",
+      "checks": "Két írásrendszer külön szavakban: nem gyanús",
+      "name": {
+        "full_name": "田中 Maria",
+        "locale": "ja",
+        "name_order": "surnameFirst",
+        "parts": {
+          "surname": "田中",
+          "given": "Maria"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "maria",
+          "田中"
+        ],
+        "not_found_by": [
+          "mario"
+        ],
+        "sort_as": "田中 Maria",
+        "legacy": {
+          "first_name": "Maria",
+          "last_name": "田中"
+        }
+      }
+    },
+    {
+      "id": "hr-d-stroke",
+      "checks": "Áthúzott đ",
+      "name": {
+        "full_name": "Đurđa Marić",
+        "locale": "hr",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Đurđa",
+          "surname": "Marić"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "durda",
+          "maric"
+        ],
+        "not_found_by": [
+          "zurda"
+        ],
+        "sort_as": "Marić Đurđa",
+        "legacy": {
+          "first_name": "Đurđa",
+          "last_name": "Marić"
+        }
+      }
+    },
+    {
+      "id": "mt-h-stroke",
+      "checks": "Máltai ħ",
+      "name": {
+        "full_name": "Ħelena Borġ",
+        "locale": "mt",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Ħelena",
+          "surname": "Borġ"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "helena",
+          "borg"
+        ],
+        "not_found_by": [
+          "elena"
+        ],
+        "sort_as": "Borġ Ħelena",
+        "legacy": {
+          "first_name": "Ħelena",
+          "last_name": "Borġ"
+        }
+      }
+    },
+    {
+      "id": "se-t-stroke",
+      "checks": "Számi ŧ",
+      "name": {
+        "full_name": "Áŧŧe Sara",
+        "locale": "se"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "atte"
+        ],
+        "not_found_by": [
+          "ante"
+        ],
+        "sort_as": "Áŧŧe Sara",
+        "legacy": {
+          "first_name": "",
+          "last_name": "Áŧŧe Sara"
+        }
+      }
+    },
+    {
+      "id": "fr-oe",
+      "checks": "Francia œ",
+      "name": {
+        "full_name": "Lœtitia Cœur",
+        "locale": "fr",
+        "name_order": "givenFirst",
+        "parts": {
+          "given": "Lœtitia",
+          "surname": "Cœur"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "loetitia",
+          "coeur"
+        ],
+        "not_found_by": [
+          "letitia"
+        ],
+        "sort_as": "Cœur Lœtitia",
+        "legacy": {
+          "first_name": "Lœtitia",
+          "last_name": "Cœur"
+        }
+      }
+    },
+    {
+      "id": "is-eth-word",
+      "checks": "Izlandi ð szó közben",
+      "name": {
+        "full_name": "Aðalbjörg",
+        "locale": "is"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "adalbjorg",
+          "adalbjoerg"
+        ],
+        "not_found_by": [
+          "athal"
+        ],
+        "sort_as": "Aðalbjörg",
+        "legacy": {
+          "first_name": "",
+          "last_name": "Aðalbjörg"
+        }
+      }
+    },
+    {
+      "id": "de-ae",
+      "checks": "ä mint ae",
+      "name": {
+        "full_name": "Bärbel",
+        "locale": "de"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "barbel",
+          "baerbel"
+        ],
+        "not_found_by": [
+          "berbel"
+        ],
+        "sort_as": "Bärbel",
+        "legacy": {
+          "first_name": "",
+          "last_name": "Bärbel"
+        }
+      }
+    },
+    {
+      "id": "ar-alef-maqsura",
+      "checks": "Szóvégi ى és ي",
+      "name": {
+        "full_name": "مصطفى",
+        "locale": "ar"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "مصطفي",
+          "مصطفى"
+        ],
+        "not_found_by": [
+          "مصطفا"
+        ],
+        "sort_as": "مصطفى",
+        "legacy": {
+          "first_name": "",
+          "last_name": "مصطفى"
+        }
+      }
+    },
+    {
+      "id": "ar-teh-marbuta",
+      "checks": "Szóvégi ة és ه, nyújtójellel is",
+      "name": {
+        "full_name": "فاطمة",
+        "locale": "ar"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "فاطمه",
+          "فـاطمة"
+        ],
+        "not_found_by": [
+          "فاطما"
+        ],
+        "sort_as": "فاطمة",
+        "legacy": {
+          "first_name": "",
+          "last_name": "فاطمة"
+        }
+      }
+    },
+    {
+      "id": "ja-saki",
+      "checks": "Tokiói 﨑 változat",
+      "name": {
+        "full_name": "山﨑",
+        "locale": "ja"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "山崎",
+          "山﨑"
+        ],
+        "not_found_by": [
+          "山本"
+        ],
+        "sort_as": "山﨑",
+        "legacy": {
+          "first_name": "",
+          "last_name": "山﨑"
+        }
+      }
+    },
+    {
+      "id": "he-niqqud",
+      "checks": "Héber pontozás megmarad, kereséshez nem kell",
+      "name": {
+        "full_name": "שָׂרָה",
+        "locale": "he"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "שרה"
+        ],
+        "not_found_by": [
+          "שרון"
+        ],
+        "sort_as": "שָׂרָה",
+        "legacy": {
+          "first_name": "",
+          "last_name": "שָׂרָה"
+        }
+      }
+    }
+  ]
+}

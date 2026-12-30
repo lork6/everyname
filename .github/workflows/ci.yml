@@ -1,0 +1,85 @@
+name: Tesztek és próbaoldal
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # A main ágon a megkezdett közzétételt nem szakítjuk meg.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  core:
+    name: Rust mag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
+      - run: cargo test --locked -p everyname-core
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+
+  rules:
+    name: Szabályok, SQLite és PostgreSQL
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 -m venv .venv && .venv/bin/pip install jsonschema==4.26.0 "psycopg[binary]==3.*"
+      - run: .venv/bin/python tools/check.py --pg "host=localhost user=postgres dbname=postgres"
+      - name: Az elrontott szabályok lebuknak-e
+        run: .venv/bin/python tools/mutate.py
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: A Rust mag és a referencia összevetése minden Unicode-karakteren
+        run: python3 tools/compare.py
+
+  site:
+    name: WebAssembly és próbaoldal
+    runs-on: ubuntu-latest
+    env:
+      WASM_BINDGEN_VERSION: 0.2.131 # egyeznie kell a Cargo.lock verziójával
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown && rustup default stable
+      - id: wasm-bindgen
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/wasm-bindgen
+          key: wasm-bindgen-${{ runner.os }}-${{ env.WASM_BINDGEN_VERSION }}
+      - if: steps.wasm-bindgen.outputs.cache-hit != 'true'
+        run: cargo install wasm-bindgen-cli --version "$WASM_BINDGEN_VERSION" --locked
+      - run: demo/build.sh
+      - run: node bindings/javascript/conformance.mjs _site/pkg
+      - run: npm ci --prefix demo/test
+      - name: A próbaoldal ellenőrzése böngészőben
+        run: node demo/test/site.mjs
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    name: Próbaoldal közzététele
+    if: github.ref == 'refs/heads/main'
+    needs: [core, rules, site]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

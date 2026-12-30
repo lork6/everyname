@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>everyname – próbáld ki</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <h1>everyname</h1>
+  <p>Írd be a neved úgy, ahogy te szoktad. Semmi nem hagyja el a böngésződet.</p>
+</header>
+<main>
+  <p id="status" role="status">Betöltés…</p>
+  <div id="app" hidden>
+    <section aria-labelledby="h-input">
+      <h2 id="h-input">1. Név beírása</h2>
+      <fieldset class="modes">
+        <legend>Űrlap</legend>
+        <label><input type="radio" name="mode" value="single" checked> Egy mező</label>
+        <label><input type="radio" name="mode" value="multi"> Több mező, a megszokott forma</label>
+      </fieldset>
+      <form id="form" novalidate autocomplete="off">
+        <div id="multi" hidden>
+          <label for="format">A neved formája</label>
+          <select id="format"></select>
+          <p class="hint">Bármikor átállíthatod. Egyik mező sem kötelező külön.</p>
+          <div id="parts"></div>
+        </div>
+        <label for="full" id="full-label">Teljes név</label>
+        <input id="full" dir="auto" spellcheck="false">
+        <p class="hint" id="full-hint">Írd úgy, ahogy te szoktad.</p>
+        <button type="submit">Hozzáadás a listához</button>
+      </form>
+      <h3>Nehéz esetek egy kattintással</h3>
+      <div id="examples" class="chips"></div>
+    </section>
+
+    <section aria-labelledby="h-result">
+      <h2 id="h-result">2. Így kezeli a rendszer</h2>
+      <div id="result" aria-live="polite"></div>
+    </section>
+
+    <section aria-labelledby="h-search">
+      <h2 id="h-search">3. Keresés</h2>
+      <label for="query">Keresett név</label>
+      <input id="query" type="search" dir="auto" spellcheck="false" placeholder="például: obrian, kovacs anna, mueller">
+      <p class="hint" id="count" role="status"></p>
+      <ul id="list"></ul>
+    </section>
+
+    <section aria-labelledby="h-tests">
+      <h2 id="h-tests">4. Tesztek</h2>
+      <p>Ugyanazok a tesztnevek, amelyek GitHubon minden módosításnál lefutnak. Itt a te böngésződben futnak.</p>
+      <button type="button" id="run-tests">Tesztek futtatása</button>
+      <div id="tests" role="status"></div>
+    </section>
+  </div>
+</main>
+<footer>
+  <p><a href="https://github.com/lork6/everyname">Forráskód és leírás a GitHubon</a> · <a href="https://github.com/lork6/everyname/issues/new">Hibás név bejelentése</a></p>
+  <p>Korai próbaváltozat. A listában kitalált és közismert mintanevek vannak; amit hozzáadsz, az oldal újratöltésekor eltűnik.</p>
+</footer>
+</body>
+</html>
