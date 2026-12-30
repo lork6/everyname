@@ -2,7 +2,7 @@ import init, { analyze, matches } from "./pkg/everyname.js";
 import { runCases } from "./cases.mjs";
 
 const $ = (id) => document.getElementById(id);
-// Minden név textContenten át kerül az oldalra, ezért HTML-ként soha nem futhat le.
+// Every name reaches the page through textContent, so it can never run as HTML.
 const el = (tag, text, cls) => {
   const e = document.createElement(tag);
   if (text !== undefined) e.textContent = text;
@@ -42,7 +42,7 @@ const GROUPS = { names: "Tesztnevek", invalid: "Visszautasítandó bemenetek", h
 const load = async (file) => (await fetch(`testdata/${file}.json`)).json();
 
 let people = [];
-let edited = false; // a többmezős űrlapon az illető átírta-e a teljes nevet
+let edited = false; // whether the person edited the full name on the multi-field form
 
 const mode = () => document.querySelector("[name=mode]:checked").value;
 const partInputs = () => [...document.querySelectorAll("#parts input")];
@@ -140,7 +140,8 @@ function reset(full = "") {
 try {
   await init();
   for (const [k, f] of Object.entries(FORMATS)) $("format").append(new Option(f.label, k));
-  for (const c of (await load("names")).cases) add(c.name, c.checks);
+  const notes = await (await fetch("notes.hu.json")).json();
+  for (const c of (await load("names")).cases) add(c.name, notes[c.id]);
   for (const x of EXAMPLES) {
     const b = el("button");
     b.type = "button";

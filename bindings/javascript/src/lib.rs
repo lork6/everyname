@@ -1,5 +1,5 @@
-//! Az everyname mag böngészőből és JavaScriptből hívható felülete.
-//! JSON szöveget kap és ad vissza; névszabály itt nem lehet, csak a magban.
+//! The everyname core, callable from browsers and JavaScript.
+//! Takes and returns JSON text; name rules belong in the core, never here.
 
 use everyname_core::{Flag, NameError, Parts, PersonName, KEY_VERSION};
 use serde_json::{json, Value};
@@ -33,8 +33,8 @@ fn build(v: &Value) -> Result<PersonName, NameError> {
     Ok(name)
 }
 
-/// Egy név ellenőrzése és minden levezetett adata.
-/// Válasz: `{"ok": true, ...}` vagy `{"ok": false, "error": "<kód>"}`.
+/// Validates a name and returns everything derived from it.
+/// Returns `{"ok": true, ...}` or `{"ok": false, "error": "<code>"}`.
 #[wasm_bindgen]
 pub fn analyze(name_json: &str) -> String {
     let Ok(input) = serde_json::from_str::<Value>(name_json) else {
@@ -58,7 +58,7 @@ pub fn analyze(name_json: &str) -> String {
     .to_string()
 }
 
-/// Megtalálja-e a keresés a nevet. Hibás névre hamis.
+/// Whether the search finds the name. False for an invalid name.
 #[wasm_bindgen]
 pub fn matches(name_json: &str, query: &str) -> bool {
     serde_json::from_str::<Value>(name_json).is_ok_and(|v| build(&v).is_ok_and(|n| n.matches(query)))

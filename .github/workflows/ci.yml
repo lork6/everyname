@@ -1,4 +1,4 @@
-name: Tesztek és próbaoldal
+name: Tests and demo
 
 on:
   push:
@@ -11,12 +11,12 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # A main ágon a megkezdett közzétételt nem szakítjuk meg.
+  # Never interrupt a deployment that has started on main.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   core:
-    name: Rust mag
+    name: Rust core
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -25,7 +25,7 @@ jobs:
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
   rules:
-    name: Szabályok, SQLite és PostgreSQL
+    name: Rules, SQLite and PostgreSQL
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -38,17 +38,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 -m venv .venv && .venv/bin/pip install jsonschema==4.26.0 "psycopg[binary]==3.*"
       - run: .venv/bin/python tools/check.py --pg "host=localhost user=postgres dbname=postgres"
-      - name: Az elrontott szabályok lebuknak-e
+      - name: Check that broken rules are caught
         run: .venv/bin/python tools/mutate.py
       - run: rustup toolchain install stable --profile minimal && rustup default stable
-      - name: A Rust mag és a referencia összevetése minden Unicode-karakteren
+      - name: Compare the Rust core with the reference on every Unicode character
         run: python3 tools/compare.py
 
   site:
-    name: WebAssembly és próbaoldal
+    name: WebAssembly and demo page
     runs-on: ubuntu-latest
     env:
-      WASM_BINDGEN_VERSION: 0.2.131 # egyeznie kell a Cargo.lock verziójával
+      WASM_BINDGEN_VERSION: 0.2.131 # must match the version in Cargo.lock
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown && rustup default stable
@@ -62,7 +62,7 @@ jobs:
       - run: demo/build.sh
       - run: node bindings/javascript/conformance.mjs _site/pkg
       - run: npm ci --prefix demo/test
-      - name: A próbaoldal ellenőrzése böngészőben
+      - name: Check the demo page in a browser
         run: node demo/test/site.mjs
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
@@ -70,7 +70,7 @@ jobs:
           path: _site
 
   deploy:
-    name: Próbaoldal közzététele
+    name: Deploy demo page
     if: github.ref == 'refs/heads/main'
     needs: [core, rules, site]
     runs-on: ubuntu-latest

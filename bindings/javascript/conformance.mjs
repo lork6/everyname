@@ -1,4 +1,4 @@
-// A közös tesztkészlet lefuttatása a WebAssembly-változaton. Használat: node conformance.mjs <pkg mappa>
+// Runs the shared test data on the WebAssembly build. Usage: node conformance.mjs <pkg directory>
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
@@ -12,5 +12,5 @@ const load = (f) => JSON.parse(readFileSync(new URL(`../../testdata/${f}.json`, 
 const results = runCases(core, { names: load("names"), keys: load("keys"), invalid: load("invalid"), hostile: load("hostile") });
 const failed = results.filter((r) => r.problems.length);
 for (const r of failed) console.error(`${r.group}/${r.id}: ${r.problems.join("; ")}`);
-console.log(`JavaScript: ${results.length} eset, ${failed.length} hiba`);
+console.log(`JavaScript: ${results.length} cases, ${failed.length} failed`);
 process.exitCode = failed.length ? 1 : 0;

@@ -3,7 +3,7 @@ name = "everyname-js"
 version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
-description = "A névtároló réteg magja böngészőhöz és JavaScripthez"
+description = "The everyname core for browsers and JavaScript"
 publish = false
 
 [lib]

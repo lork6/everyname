@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "PersonName",
-  "description": "Egy személy egy neve. A részletes szabályok: SPEC.hu.md.",
+  "description": "One name of one person. Detailed rules: SPEC.md.",
   "type": "object",
   "additionalProperties": false,
   "required": ["full_name"],

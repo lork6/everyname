@@ -4,7 +4,7 @@
   "cases": [
     {
       "id": "ja-mononym",
-      "checks": "Egyetlen név, vezetéknév nélkül",
+      "checks": "Single name, no surname",
       "name": {
         "full_name": "徳仁",
         "locale": "ja",
@@ -30,7 +30,7 @@
     },
     {
       "id": "id-mononym",
-      "checks": "Egyetlen név latin betűvel",
+      "checks": "Single name in Latin letters",
       "name": {
         "full_name": "Suharto",
         "locale": "id",
@@ -56,7 +56,7 @@
     },
     {
       "id": "en-apostrophe-straight",
-      "checks": "Egyenes aposztróf",
+      "checks": "Straight apostrophe",
       "name": {
         "full_name": "Pat O'Brian",
         "locale": "en-IE",
@@ -87,7 +87,7 @@
     },
     {
       "id": "en-apostrophe-curly",
-      "checks": "Íves aposztróf, nem cserélődik egyenesre",
+      "checks": "Curly apostrophe, not replaced by a straight one",
       "name": {
         "full_name": "Pat O’Brian",
         "locale": "en-IE",
@@ -115,7 +115,7 @@
     },
     {
       "id": "ga-fada",
-      "checks": "Ír név szóközzel és ékezettel",
+      "checks": "Irish name with a space and an accent",
       "name": {
         "full_name": "Seán Ó Briain",
         "locale": "ga",
@@ -144,7 +144,7 @@
     },
     {
       "id": "en-scottish-mac",
-      "checks": "Belső nagybetű megmarad",
+      "checks": "Inner capital letter is kept",
       "name": {
         "full_name": "Fiona MacDonald",
         "locale": "en-GB",
@@ -172,7 +172,7 @@
     },
     {
       "id": "hu-surname-first",
-      "checks": "Vezetéknév elöl, ékezet",
+      "checks": "Surname first, accents",
       "name": {
         "full_name": "Kovács Anna",
         "locale": "hu",
@@ -202,7 +202,7 @@
     },
     {
       "id": "hu-long-accents",
-      "checks": "Hosszú magyar ékezetek (ű, ő)",
+      "checks": "Long Hungarian accents (ű, ő)",
       "name": {
         "full_name": "Szűcs Győző",
         "locale": "hu",
@@ -230,7 +230,7 @@
     },
     {
       "id": "hu-married",
-      "checks": "Magyar asszonynév, részek nélkül: a rendszer nem találgat",
+      "checks": "Hungarian married name without parts: the system does not guess",
       "name": {
         "full_name": "Kovács Istvánné Nagy Ilona",
         "locale": "hu"
@@ -253,7 +253,7 @@
     },
     {
       "id": "hu-hyphen",
-      "checks": "Kötőjeles vezetéknév",
+      "checks": "Hyphenated surname",
       "name": {
         "full_name": "Kiss-Nagy Réka",
         "locale": "hu",
@@ -284,7 +284,7 @@
     },
     {
       "id": "es-two-surnames",
-      "checks": "Két vezetéknév",
+      "checks": "Two surnames",
       "name": {
         "full_name": "Gabriel García Márquez",
         "locale": "es",
@@ -314,7 +314,7 @@
     },
     {
       "id": "pt-particle",
-      "checks": "Névelőtag és több vezetéknév",
+      "checks": "Surname particle and several surnames",
       "name": {
         "full_name": "Maria dos Santos Silva",
         "locale": "pt",
@@ -344,7 +344,7 @@
     },
     {
       "id": "is-patronymic",
-      "checks": "Apai név, utónév szerinti rendezés",
+      "checks": "Patronymic, sorted by given name",
       "name": {
         "full_name": "Björk Guðmundsdóttir",
         "locale": "is",
@@ -373,7 +373,7 @@
     },
     {
       "id": "is-thorn",
-      "checks": "Izlandi betűk: Þ és Æ",
+      "checks": "Icelandic letters: Þ and Æ",
       "name": {
         "full_name": "Þór Ægisson",
         "locale": "is",
@@ -401,7 +401,7 @@
     },
     {
       "id": "nl-prefix",
-      "checks": "Kisbetűs névelőtag",
+      "checks": "Lowercase surname particle",
       "name": {
         "full_name": "Ludwig van Beethoven",
         "locale": "de",
@@ -431,7 +431,7 @@
     },
     {
       "id": "de-umlaut",
-      "checks": "Német umlaut kétféle átírással",
+      "checks": "German umlaut, with both transliterations",
       "name": {
         "full_name": "Jürgen Müller",
         "locale": "de",
@@ -460,7 +460,7 @@
     },
     {
       "id": "de-sharp-s",
-      "checks": "ß mint ss",
+      "checks": "ß as ss",
       "name": {
         "full_name": "Jonas Groß",
         "locale": "de",
@@ -489,7 +489,7 @@
     },
     {
       "id": "da-o-slash",
-      "checks": "Dán betűk",
+      "checks": "Danish letters",
       "name": {
         "full_name": "Søren Ågård",
         "locale": "da",
@@ -519,7 +519,7 @@
     },
     {
       "id": "pl-l-stroke",
-      "checks": "Áthúzott ł",
+      "checks": "Barred ł",
       "name": {
         "full_name": "Łukasz Wałęsa",
         "locale": "pl",
@@ -547,7 +547,7 @@
     },
     {
       "id": "tr-dotless-i",
-      "checks": "Török ı és İ",
+      "checks": "Turkish ı and İ",
       "name": {
         "full_name": "Işıl İnan",
         "locale": "tr",
@@ -576,7 +576,7 @@
     },
     {
       "id": "cs-feminine",
-      "checks": "Női vezetéknév-végződés megmarad",
+      "checks": "Feminine surname ending is kept",
       "name": {
         "full_name": "Jana Nováková",
         "locale": "cs",
@@ -604,7 +604,7 @@
     },
     {
       "id": "vi-stacked",
-      "checks": "Halmozott ékezetek, többtagú név",
+      "checks": "Stacked accents, name with several words",
       "name": {
         "full_name": "Nguyễn Thị Minh Khai",
         "locale": "vi",
@@ -634,7 +634,7 @@
     },
     {
       "id": "vi-decomposed",
-      "checks": "Ugyanaz a név szétbontott kódolással, bájtra pontosan megmarad",
+      "checks": "The same name in decomposed encoding, kept byte for byte",
       "name": {
         "full_name": "Nguyễn",
         "locale": "vi"
@@ -657,7 +657,7 @@
     },
     {
       "id": "haw-okina",
-      "checks": "Hawaii ʻokina betű",
+      "checks": "Hawaiian ʻokina letter",
       "name": {
         "full_name": "Kaʻiulani",
         "locale": "haw"
@@ -680,7 +680,7 @@
     },
     {
       "id": "zh-no-space",
-      "checks": "Szóköz nélküli kínai név",
+      "checks": "Chinese name without a space",
       "name": {
         "full_name": "王小明",
         "locale": "zh",
@@ -710,7 +710,7 @@
     },
     {
       "id": "zh-latin-variant",
-      "checks": "Ugyanannak a személynek latin betűs alakja",
+      "checks": "Latin form of the same person's name",
       "name": {
         "full_name": "Wang Xiaoming",
         "locale": "zh-Latn",
@@ -739,7 +739,7 @@
     },
     {
       "id": "ja-variant-kanji",
-      "checks": "Írásjegy-változat: tároláskor marad, kereséskor megtalálja az alapalak",
+      "checks": "Character variant: kept when stored, found by its base form",
       "name": {
         "full_name": "髙橋太郎",
         "locale": "ja",
@@ -772,7 +772,7 @@
     },
     {
       "id": "ja-base-kanji",
-      "checks": "Az alapalak nem cserélődik a változatra",
+      "checks": "The base form is not replaced by the variant",
       "name": {
         "full_name": "高橋太郎",
         "locale": "ja",
@@ -801,7 +801,7 @@
     },
     {
       "id": "ja-supplementary",
-      "checks": "Négybájtos írásjegy (MySQL utf8 hibája)",
+      "checks": "Four-byte character (the MySQL utf8 bug)",
       "name": {
         "full_name": "𠮷野健",
         "locale": "ja",
@@ -831,7 +831,7 @@
     },
     {
       "id": "ja-dakuten",
-      "checks": "A が és か nem mosódik össze",
+      "checks": "ガ and カ are not merged",
       "name": {
         "full_name": "ガンダ",
         "locale": "ja"
@@ -854,7 +854,7 @@
     },
     {
       "id": "ko-hangul",
-      "checks": "Koreai név",
+      "checks": "Korean name",
       "name": {
         "full_name": "김민준",
         "locale": "ko",
@@ -882,7 +882,7 @@
     },
     {
       "id": "ar-patronymic",
-      "checks": "Jobbról balra írás, leszármazást jelölő név",
+      "checks": "Right-to-left script, name expressing descent",
       "name": {
         "full_name": "أحمد بن محمد",
         "locale": "ar"
@@ -906,7 +906,7 @@
     },
     {
       "id": "ar-vocalized",
-      "checks": "Magánhangzójelek megmaradnak, kereséshez nem kellenek",
+      "checks": "Vowel marks are kept but not needed for searching",
       "name": {
         "full_name": "مُحَمَّد",
         "locale": "ar"
@@ -928,7 +928,7 @@
     },
     {
       "id": "fa-zwnj",
-      "checks": "Perzsa láthatatlan kötőkarakter (ZWNJ), nem gyanús",
+      "checks": "Persian invisible joiner (ZWNJ), not suspicious",
       "name": {
         "full_name": "علی‌رضا کریمی",
         "locale": "fa",
@@ -957,7 +957,7 @@
     },
     {
       "id": "he-geresh",
-      "checks": "Héber írásjel a névben",
+      "checks": "Hebrew punctuation inside a name",
       "name": {
         "full_name": "ז׳בוטינסקי",
         "locale": "he"
@@ -980,7 +980,7 @@
     },
     {
       "id": "hi-devanagari",
-      "checks": "Hindi: a magánhangzójelek a név részei",
+      "checks": "Hindi: vowel signs are part of the name",
       "name": {
         "full_name": "प्रिया शर्मा",
         "locale": "hi",
@@ -1008,7 +1008,7 @@
     },
     {
       "id": "ta-initial",
-      "checks": "Tamil kezdőbetű, nem vezetéknév",
+      "checks": "Tamil initial, not a surname",
       "name": {
         "full_name": "ச. கார்த்திக்",
         "locale": "ta"
@@ -1030,7 +1030,7 @@
     },
     {
       "id": "th-given-sort",
-      "checks": "Thai: utónév szerinti rendezés",
+      "checks": "Thai: sorted by given name",
       "name": {
         "full_name": "สมชาย ใจดี",
         "locale": "th",
@@ -1058,7 +1058,7 @@
     },
     {
       "id": "ru-patronymic",
-      "checks": "Apai név, ё betű",
+      "checks": "Patronymic, letter ё",
       "name": {
         "full_name": "Фёдор Михайлович Достоевский",
         "locale": "ru",
@@ -1088,7 +1088,7 @@
     },
     {
       "id": "el-tonos",
-      "checks": "Görög ékezet és szóvégi szigma",
+      "checks": "Greek accent and final sigma",
       "name": {
         "full_name": "Νίκος Παπαδόπουλος",
         "locale": "el",
@@ -1116,7 +1116,7 @@
     },
     {
       "id": "en-null",
-      "checks": "A Null egy valódi vezetéknév",
+      "checks": "Null is a real surname",
       "name": {
         "full_name": "Jennifer Null",
         "locale": "en-US",
@@ -1144,7 +1144,7 @@
     },
     {
       "id": "ko-one-letter",
-      "checks": "Egybetűs név, nem rövidítés",
+      "checks": "One-letter name, not an abbreviation",
       "name": {
         "full_name": "E",
         "locale": "ko-Latn"
@@ -1166,7 +1166,7 @@
     },
     {
       "id": "en-digit",
-      "checks": "Szám a névben",
+      "checks": "Digits in a name",
       "name": {
         "full_name": "Jon Blake Cusack 2.0",
         "locale": "en-US",
@@ -1196,7 +1196,7 @@
     },
     {
       "id": "en-lowercase",
-      "checks": "Szándékosan kisbetűs név",
+      "checks": "Deliberately lowercase name",
       "name": {
         "full_name": "bell hooks",
         "locale": "en-US",
@@ -1223,7 +1223,7 @@
     },
     {
       "id": "mixed-scripts-words",
-      "checks": "Két írásrendszer külön szavakban: nem gyanús",
+      "checks": "Two scripts in separate words: not suspicious",
       "name": {
         "full_name": "田中 Maria",
         "locale": "ja",
@@ -1251,7 +1251,7 @@
     },
     {
       "id": "hr-d-stroke",
-      "checks": "Áthúzott đ",
+      "checks": "Barred đ",
       "name": {
         "full_name": "Đurđa Marić",
         "locale": "hr",
@@ -1279,7 +1279,7 @@
     },
     {
       "id": "mt-h-stroke",
-      "checks": "Máltai ħ",
+      "checks": "Maltese ħ",
       "name": {
         "full_name": "Ħelena Borġ",
         "locale": "mt",
@@ -1307,7 +1307,7 @@
     },
     {
       "id": "se-t-stroke",
-      "checks": "Számi ŧ",
+      "checks": "Sámi ŧ",
       "name": {
         "full_name": "Áŧŧe Sara",
         "locale": "se"
@@ -1329,7 +1329,7 @@
     },
     {
       "id": "fr-oe",
-      "checks": "Francia œ",
+      "checks": "French œ",
       "name": {
         "full_name": "Lœtitia Cœur",
         "locale": "fr",
@@ -1357,7 +1357,7 @@
     },
     {
       "id": "is-eth-word",
-      "checks": "Izlandi ð szó közben",
+      "checks": "Icelandic ð inside a word",
       "name": {
         "full_name": "Aðalbjörg",
         "locale": "is"
@@ -1380,7 +1380,7 @@
     },
     {
       "id": "de-ae",
-      "checks": "ä mint ae",
+      "checks": "ä as ae",
       "name": {
         "full_name": "Bärbel",
         "locale": "de"
@@ -1403,7 +1403,7 @@
     },
     {
       "id": "ar-alef-maqsura",
-      "checks": "Szóvégi ى és ي",
+      "checks": "Final ى and ي",
       "name": {
         "full_name": "مصطفى",
         "locale": "ar"
@@ -1426,7 +1426,7 @@
     },
     {
       "id": "ar-teh-marbuta",
-      "checks": "Szóvégi ة és ه, nyújtójellel is",
+      "checks": "Final ة and ه, also with tatweel",
       "name": {
         "full_name": "فاطمة",
         "locale": "ar"
@@ -1449,7 +1449,7 @@
     },
     {
       "id": "ja-saki",
-      "checks": "Tokiói 﨑 változat",
+      "checks": "Japanese 﨑 variant",
       "name": {
         "full_name": "山﨑",
         "locale": "ja"
@@ -1472,7 +1472,7 @@
     },
     {
       "id": "he-niqqud",
-      "checks": "Héber pontozás megmarad, kereséshez nem kell",
+      "checks": "Hebrew vowel points are kept but not needed for searching",
       "name": {
         "full_name": "שָׂרָה",
         "locale": "he"

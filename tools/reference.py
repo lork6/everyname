@@ -1,26 +1,26 @@
-"""Referencia-megvalósítás a SPEC.hu.md szabályaihoz (csak ellenőrzésre, nem éles használatra).
+"""Reference implementation of the rules in SPEC.md (for checking only, not for production).
 
-Csak a Python beépített könyvtárait használja. A Rust magnak ugyanezt az eredményt kell adnia.
+Uses only the Python standard library. The Rust core must give the same results.
 """
 import re
 import unicodedata as ud
 
 KEY_VERSION = 1
-MAX_LENGTH = 1000          # Unicode-kódpont
-MAX_STACKED_MARKS = 5      # egy alapjelen ennyi fölött jelzés
+MAX_LENGTH = 1000          # Unicode code points
+MAX_STACKED_MARKS = 5      # more than this on one base character raises a flag
 
-# 4.2 / 5. lépés: betűk, amelyeket a Unicode-felbontás nem bont szét
+# 4.2, step 5: letters that Unicode decomposition leaves whole
 LETTER_MAP = {
     "ø": "o", "đ": "d", "ð": "d", "ł": "l", "ħ": "h", "ŧ": "t", "ı": "i",
     "þ": "th", "æ": "ae", "œ": "oe",
     "ى": "ي", "ی": "ي", "ک": "ك", "ة": "ه",
     "髙": "高", "﨑": "崎", "𠮷": "吉",
 }
-# 4.3: német és északi átírás külön kulcsként
+# 4.3: German and Nordic transliteration as separate keys
 EXPAND_MAP = {"ä": "ae", "ö": "oe", "ü": "ue", "å": "aa", "ø": "oe"}
 MARK_STRIP = ("LATIN", "GREEK", "CYRILLIC", "ARABIC", "HEBREW")
-# A Python nem ismeri a Script tulajdonságot, ezért az írást a karakter nevéből olvassuk ki.
-# Ezeknél a név nem az írással kezdődik (vagy az U+0374-nél félrevezető), a helyes érték a Unicode Scripts.txt szerint:
+# Python has no Script property, so the script is read from the character name.
+# These names do not start with the script (or mislead, for U+0374); correct values per Unicode Scripts.txt:
 SCRIPT_EXCEPTIONS = {
     chr(c): script
     for script, ranges in {
@@ -54,7 +54,7 @@ def decode(raw: bytes) -> str:
 
 
 def validate(text: str) -> None:
-    """3.1: visszautasítás. Siker esetén semmit nem változtat a szövegen."""
+    """3.1: rejection. Never changes the text."""
     if any(0xD800 <= ord(c) <= 0xDFFF for c in text):
         raise NameError_("invalid_encoding")
     if any(ud.category(c) in ("Cc", "Zl", "Zp") for c in text):
@@ -66,7 +66,7 @@ def validate(text: str) -> None:
 
 
 def _script_name(c):
-    """Az írás angol nevével kezdődő szöveg."""
+    """A text that starts with the name of the script."""
     return SCRIPT_EXCEPTIONS.get(c) or ud.name(c, "")
 
 
@@ -76,7 +76,7 @@ def _script(c):
 
 
 def flags(text: str) -> list:
-    """3.2: jelzések, ábécérendben."""
+    """3.2: flags, in alphabetical order."""
     out = set()
     if any(c in BIDI_CONTROLS for c in text):
         out.add("bidi_control")
@@ -135,7 +135,7 @@ def tokens(text: str, expand=False) -> list:
 
 
 def pairs(text: str, expand=False) -> list:
-    """Szomszédos szavak egybeírva: így az „obriain” megtalálja az „Ó Briain” nevet."""
+    """Neighbouring words joined: this is how "obriain" finds "Ó Briain"."""
     w = [k for k in (_fold_word(x, expand) for x in text.split()) if k]
     return [a + b for a, b in zip(w, w[1:])]
 
@@ -145,7 +145,7 @@ def full_key(text: str, expand=False) -> str:
 
 
 def keys(name: dict) -> list:
-    """A névhez tartozó (kind, key) párok, rendezve."""
+    """The (kind, key) pairs of a name, sorted."""
     out = set()
     sources = [("name", name["full_name"])]
     if name.get("reading"):
@@ -159,7 +159,7 @@ def keys(name: dict) -> list:
             out.add((f"{prefix}_full{suffix}", full))
             out.update((f"{prefix}_token{suffix}", t) for t in toks)
             out.update((f"{prefix}_pair{suffix}", t) for t in pairs(text, expand))
-    # A megadott részek is kereshetők: így a 小明 megtalálja a szóköz nélküli 王小明 nevet.
+    # The given parts are searchable too: this is how 小明 finds 王小明, written without a space.
     p = name.get("parts") or {}
     for part in ("given", "given2", "surname", "surname2"):
         for expand in (False, True):
@@ -170,7 +170,7 @@ def keys(name: dict) -> list:
 
 
 def matches(name: dict, query: str) -> bool:
-    """4.4: találat, ha az egybeírt keresés egy kulcs eleje, vagy minden keresett szó egy szókulcs eleje."""
+    """4.4: a match if the joined search starts a key, or every searched word starts a word key."""
     q_full = full_key(query)
     if not q_full:
         return False
@@ -188,7 +188,7 @@ def matches(name: dict, query: str) -> bool:
 
 
 def sort_as(name: dict) -> str:
-    """5.2: a rendezéshez használt szöveg (a nyelvi összehasonlítás ezután jön)."""
+    """5.2: the text to sort by (language-specific comparison comes afterwards)."""
     if name.get("sort_as"):
         return name["sort_as"]
     if name.get("reading"):
@@ -201,7 +201,7 @@ def sort_as(name: dict) -> str:
 
 
 def legacy(name: dict) -> dict:
-    """6.1: vetület a régi first_name / last_name oszlopokra."""
+    """6.1: projection onto the old first_name / last_name columns."""
     p = name.get("parts") or {}
     if not p.get("surname") or not p.get("given"):
         return {"first_name": "", "last_name": name["full_name"]}

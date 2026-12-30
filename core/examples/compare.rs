@@ -1,5 +1,5 @@
-//! Soronként egy `{"name": …, "query": …}` JSON-t olvas, és kiírja a név minden levezetett adatát.
-//! A `tools/compare.py` ezzel veti össze a magot a Python-referenciával.
+//! Reads one `{"name": …, "query": …}` JSON per line and prints everything derived from the name.
+//! `tools/compare.py` uses it to compare the core with the Python reference.
 
 use everyname_core::{flags, validate, Flag, NameError, Parts, PersonName};
 use serde_json::{json, Value};
@@ -34,7 +34,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "error": validate(full).err().map(NameError::code),
             "flags": flags(full).into_iter().map(Flag::code).collect::<Vec<_>>(),
         });
-        // Hibás névből nem készülhet PersonName, ezért nincs levezetett adata sem.
+        // An invalid name cannot become a PersonName, so nothing is derived from it.
         if let Ok(name) = build(&input["name"]) {
             let legacy = name.legacy();
             result["keys"] = name.keys().iter().map(|k| json!([k.kind.as_str(), k.key])).collect();

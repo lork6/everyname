@@ -1,6 +1,6 @@
-//! A névtároló réteg közös magja. A szabályok leírása: `spec/SPEC.hu.md`.
+//! The shared core of everyname. The rules are described in `spec/SPEC.md`.
 //!
-//! A mag nem ír adatbázisba és nem használ hálózatot. A megadott nevet soha nem módosítja.
+//! The core does not write to databases or use the network. It never changes the name it is given.
 
 mod fold;
 mod keys;

@@ -1,4 +1,4 @@
-//! SPEC 2, 5.2 és 6.1: a névrekord és a belőle levezetett alakok.
+//! SPEC 2, 5.2 and 6.1: the name record and the forms derived from it.
 
 use crate::keys::{keys, Key, Query};
 use crate::validate::{flags, validate, Flag, NameError};
@@ -12,14 +12,14 @@ pub enum NameOrder {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Origin {
-    /// Az illető adta meg vagy erősítette meg.
+    /// Given or confirmed by the person.
     #[default]
     Person,
-    /// Régi adatból átemelt, még nem megerősített.
+    /// Carried over from old data, not confirmed yet.
     Migrated,
 }
 
-/// Önkéntes névrészek. A rendszer soha nem tölti ki őket találgatással.
+/// Optional name parts. The system never fills them in by guessing.
 #[derive(Clone, PartialEq, Eq, Default)]
 pub struct Parts {
     pub title: Option<String>,
@@ -41,14 +41,14 @@ impl Parts {
     }
 }
 
-/// Levezetett értékek a régi `first_name` és `last_name` oszlopokhoz.
+/// Derived values for the old `first_name` and `last_name` columns.
 #[derive(Clone, PartialEq, Eq)]
 pub struct LegacyName {
     pub first_name: String,
     pub last_name: String,
 }
 
-/// Egy személy egy neve. Csak ellenőrzött szöveget tartalmazhat.
+/// One name of one person. Can only hold validated text.
 #[derive(Clone, PartialEq, Eq)]
 pub struct PersonName {
     full_name: String,
@@ -72,7 +72,7 @@ fn join(parts: &[&Option<String>]) -> String {
 }
 
 impl PersonName {
-    /// Az egyetlen kötelező adat a teljes név. A szöveg változatlanul megmarad.
+    /// The full name is the only required value. The text is kept unchanged.
     pub fn new(full_name: impl Into<String>) -> Result<Self, NameError> {
         Ok(Self {
             full_name: checked(full_name)?,
@@ -162,7 +162,7 @@ impl PersonName {
         Query::new(query).matches(&self.keys())
     }
 
-    /// SPEC 5.2: a rendezés alapja; a nyelvi ábécé szerinti összehasonlítás ezután jön.
+    /// SPEC 5.2: the text to sort by; comparing it by a language's alphabet comes afterwards.
     pub fn sort_as(&self) -> String {
         if let Some(s) = self.sort_as.as_ref().or(self.reading.as_ref()) {
             return s.clone();
@@ -191,7 +191,7 @@ impl PersonName {
     }
 }
 
-// A nevek személyes adatok, ezért hibakereső kiírásban sem jelennek meg.
+// Names are personal data, so they do not appear in debug output either.
 impl fmt::Debug for PersonName {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("PersonName").field("locale", &self.locale).finish_non_exhaustive()

@@ -3,7 +3,7 @@ name = "everyname-core"
 version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
-description = "Személynevek változtatás nélküli tárolása: ellenőrzés, keresőkulcsok, rendezési alak"
+description = "Stores personal names unchanged: validation, search keys, sort form"
 publish = false
 
 [lints.rust]

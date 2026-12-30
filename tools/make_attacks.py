@@ -1,4 +1,4 @@
-"""A testdata/invalid.json és testdata/hostile.json előállítása."""
+"""Generates testdata/invalid.json and testdata/hostile.json."""
 import json, pathlib
 D = pathlib.Path(__file__).parent.parent / "testdata"
 w = lambda f, cases: D.joinpath(f).write_text(json.dumps({"format": 1, "cases": cases}, ensure_ascii=True, indent=2) + "\n")

@@ -1,4 +1,4 @@
-//! SPEC 4.2 és 4.3: egy szó keresőkulcsa.
+//! SPEC 4.2 and 4.3: the search key of one word.
 
 use icu_casemap::CaseMapper;
 use icu_normalizer::{ComposingNormalizerBorrowed, DecomposingNormalizerBorrowed};
@@ -25,7 +25,7 @@ fn case_fold(s: &str) -> String {
     CaseMapper::new().fold_string(s).into_owned()
 }
 
-/// Kiterjesztett átírás: a „mueller” így találja meg a Müller nevet.
+/// Expanded transliteration: this is how "mueller" finds Müller.
 fn expand(s: &str) -> String {
     let mut out = String::with_capacity(s.len() + 4);
     for c in nfc(s).chars() {
@@ -40,7 +40,7 @@ fn expand(s: &str) -> String {
     out
 }
 
-/// Az ékezet csak ezeknél az írásoknál hagyható el, máshol a név része.
+/// Marks can only be dropped in these scripts; elsewhere they are part of the name.
 fn strips_marks(s: Script) -> bool {
     matches!(s, Script::Latin | Script::Greek | Script::Cyrillic | Script::Arabic | Script::Hebrew)
 }
@@ -76,7 +76,7 @@ pub(crate) fn fold_word(word: &str, expanded: bool) -> String {
     s = nfkd(&case_fold(&nfkd(&s)));
 
     let mut out = String::with_capacity(s.len());
-    // Jel csak megtartott alapbetűn maradhat.
+    // A mark can only stay on a base letter that is kept.
     let mut strip = true;
     for c in s.chars() {
         let gc = category(c);

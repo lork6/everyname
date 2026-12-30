@@ -1,4 +1,4 @@
-//! Véletlen bemenetekkel ellenőrzött állítások.
+//! Properties checked with random input.
 
 use everyname_core::*;
 use proptest::prelude::*;

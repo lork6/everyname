@@ -1,7 +1,7 @@
-"""Összeveti a Rust magot a Python-referenciával: minden Unicode-karakteren és véletlen neveken.
+"""Compares the Rust core with the Python reference on every Unicode character and on random names.
 
-Használat: python3 tools/compare.py [--random 20000] [--seed 1]
-Csak azokat a karaktereket próbálja, amelyeket a futó Python Unicode-változata már ismer.
+Usage: python3 tools/compare.py [--random 20000] [--seed 1]
+Only tries characters known to the Unicode version of the running Python.
 """
 import argparse, json, multiprocessing, pathlib, random, subprocess, sys, unicodedata as ud
 import reference as ref
@@ -30,7 +30,7 @@ def expected(case):
 def every_character():
     for cp in range(0x110000):
         c = chr(cp)
-        # az U+001C–001F-et csak a Python tekinti szóköznek; névben úgyis tiltott
+        # only Python treats U+001C–001F as whitespace; they are not allowed in names anyway
         if ud.category(c) in ("Cn", "Cs") or 0x1C <= cp <= 0x1F:
             continue
         yield {"name": {"full_name": f"a{c}\u0301 {c}\u0301b"}, "query": c}
@@ -65,7 +65,7 @@ def main():
         raise SystemExit(run.stderr)
     results = [json.loads(line) for line in run.stdout.split("\n") if line]
     if len(results) != len(cases):
-        raise SystemExit(f"{len(cases)} bemenetre {len(results)} válasz jött")
+        raise SystemExit(f"{len(cases)} inputs but {len(results)} answers")
     with multiprocessing.Pool() as pool:
         wanted = pool.map(expected, cases, chunksize=2000)
     diffs = 0
@@ -74,7 +74,7 @@ def main():
             diffs += 1
             if diffs <= 40:
                 print(ascii(case), *(f"\n  {k}: Rust {got.get(k)!r}, Python {want[k]!r}" for k in want if got.get(k) != want[k]))
-    print(f"Unicode {ud.unidata_version}, {len(cases)} név összevetve, {diffs} eltérés")
+    print(f"Unicode {ud.unidata_version}, {len(cases)} names compared, {diffs} differences")
     sys.exit(bool(diffs))
 
 

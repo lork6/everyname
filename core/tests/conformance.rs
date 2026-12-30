@@ -1,4 +1,4 @@
-//! A közös tesztkészlet (`testdata/`) lefuttatása a magon.
+//! Runs the shared test data (`testdata/`) on the core.
 
 use everyname_core::*;
 use serde_json::Value;
@@ -49,23 +49,23 @@ fn names() {
     let (data, golden) = (load("names.json"), load("keys.json"));
     assert_eq!(golden["key_version"], KEY_VERSION);
     let cases = data["cases"].as_array().unwrap();
-    assert!(cases.len() >= 55, "a tesztnevek száma nem csökkenhet");
+    assert!(cases.len() >= 55, "the number of test names must not shrink");
     for c in cases {
         let (id, e, name) = (c["id"].as_str().unwrap(), &c["expected"], build(&c["name"]));
         assert_eq!(name.full_name(), c["name"]["full_name"], "{id}");
-        assert_eq!(codes(name.full_name()), list(&e["flags"]), "{id} jelzések");
-        assert_eq!(name.sort_as(), e["sort_as"], "{id} rendezés");
+        assert_eq!(codes(name.full_name()), list(&e["flags"]), "{id} flags");
+        assert_eq!(name.sort_as(), e["sort_as"], "{id} sort form");
         let legacy = name.legacy();
         assert_eq!(legacy.first_name, e["legacy"]["first_name"], "{id}");
         assert_eq!(legacy.last_name, e["legacy"]["last_name"], "{id}");
         let keys: Vec<Value> =
             name.keys().iter().map(|k| serde_json::json!([k.kind.as_str(), k.key])).collect();
-        assert_eq!(Value::Array(keys), golden["keys"][id], "{id} kulcsok");
+        assert_eq!(Value::Array(keys), golden["keys"][id], "{id} keys");
         for q in list(&e["found_by"]) {
-            assert!(name.matches(q), "{id}: nem találja: {q}");
+            assert!(name.matches(q), "{id}: does not find: {q}");
         }
         for q in list(&e["not_found_by"]) {
-            assert!(!name.matches(q), "{id}: tévesen találja: {q}");
+            assert!(!name.matches(q), "{id}: wrongly finds: {q}");
         }
     }
 }
@@ -96,6 +96,6 @@ fn hostile_text_is_stored_unchanged() {
 
 #[test]
 fn debug_output_hides_the_name() {
-    let name = PersonName::new("Titkos Anna").unwrap().with_locale("hu");
-    assert!(!format!("{name:?} {:?} {:?}", name.parts(), name.legacy()).contains("Titkos"));
+    let name = PersonName::new("Secret Anna").unwrap().with_locale("hu");
+    assert!(!format!("{name:?} {:?} {:?}", name.parts(), name.legacy()).contains("Secret"));
 }

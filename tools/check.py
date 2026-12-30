@@ -1,7 +1,7 @@
-"""Lefuttatja a tesztkészletet a referencia-megvalósításon és valódi adatbázisokon.
+"""Runs the test data on the reference implementation and on real databases.
 
-Használat: python3 tools/check.py [--pg "host=... dbname=..."]
-A PostgreSQL-ellenőrzéshez a psycopg csomag kell.
+Usage: python3 tools/check.py [--pg "host=... dbname=..."]
+The PostgreSQL check needs the psycopg package.
 """
 import argparse, json, pathlib, sqlite3, sys
 import jsonschema
@@ -17,7 +17,7 @@ def check(where, got, want):
     global count
     count += 1
     if got != want:
-        fails.append(f"{where}: kapott {got!r}, elvárt {want!r}")
+        fails.append(f"{where}: got {got!r}, expected {want!r}")
 
 
 def error_of(fn):
@@ -31,30 +31,30 @@ def rules():
     schema = jsonschema.Draft202012Validator(load("spec/person-name.schema.json"))
     ids = [c["id"] for c in names]
     golden = load("testdata/keys.json")
-    check("kulcsverzió", golden["key_version"], ref.KEY_VERSION)
-    check("kulcsfájl nevei", sorted(golden["keys"]), sorted(ids))
-    check("egyedi azonosítók", len(ids), len(set(ids)))
+    check("key version", golden["key_version"], ref.KEY_VERSION)
+    check("names in the key file", sorted(golden["keys"]), sorted(ids))
+    check("unique ids", len(ids), len(set(ids)))
     for c in names:
         n, e, i = c["name"], c["expected"], c["id"]
-        check(f"{i} séma", [x.message for x in schema.iter_errors(n)], [])
+        check(f"{i} schema", [x.message for x in schema.iter_errors(n)], [])
         if "variant_of" in n:
             check(f"{i} variant_of", n["variant_of"] in ids, True)
-        check(f"{i} érvényes", error_of(lambda: ref.validate(n["full_name"])), None)
-        check(f"{i} jelzések", ref.flags(n["full_name"]), e["flags"])
-        check(f"{i} rendezés", ref.sort_as(n), e["sort_as"])
-        check(f"{i} régi oszlopok", ref.legacy(n), e["legacy"])
-        check(f"{i} kulcsok", [list(k) for k in ref.keys(n)], golden["keys"].get(i))
+        check(f"{i} valid", error_of(lambda: ref.validate(n["full_name"])), None)
+        check(f"{i} flags", ref.flags(n["full_name"]), e["flags"])
+        check(f"{i} sort form", ref.sort_as(n), e["sort_as"])
+        check(f"{i} legacy columns", ref.legacy(n), e["legacy"])
+        check(f"{i} keys", [list(k) for k in ref.keys(n)], golden["keys"].get(i))
         for q in e["found_by"]:
-            check(f"{i} keresés {q!r}", ref.matches(n, q), True)
+            check(f"{i} search {q!r}", ref.matches(n, q), True)
         for q in e["not_found_by"]:
-            check(f"{i} keresés {q!r}", ref.matches(n, q), False)
+            check(f"{i} search {q!r}", ref.matches(n, q), False)
     for c in invalid:
         raw = bytes.fromhex(c["input_hex"]) if "input_hex" in c else None
         text = c.get("input") if "input" in c else (c["input_repeat"][0] * c["input_repeat"][1] if "input_repeat" in c else None)
-        check(f"{c['id']} hiba", error_of(lambda: ref.validate(ref.decode(raw) if raw else text)), c["expected_error"])
+        check(f"{c['id']} error", error_of(lambda: ref.validate(ref.decode(raw) if raw else text)), c["expected_error"])
     for c in hostile:
-        check(f"{c['id']} érvényes", error_of(lambda: ref.validate(c["input"])), None)
-        check(f"{c['id']} jelzések", ref.flags(c["input"]), c["flags"])
+        check(f"{c['id']} valid", error_of(lambda: ref.validate(c["input"])), None)
+        check(f"{c['id']} flags", ref.flags(c["input"]), c["flags"])
 
 
 def database(label, con, mark, setup):
@@ -66,11 +66,11 @@ def database(label, con, mark, setup):
         cur.execute(f"INSERT INTO t_name (id, full_name) VALUES ({mark}, {mark})", r)
     for i, text in rows:
         cur.execute(f"SELECT full_name FROM t_name WHERE id = {mark}", (i,))
-        check(f"{label} {i} bájtra pontos", cur.fetchone()[0].encode(), text.encode())
+        check(f"{label} {i} byte for byte", cur.fetchone()[0].encode(), text.encode())
         cur.execute(f"SELECT count(*) FROM t_name WHERE full_name = {mark}", (text,))
-        check(f"{label} {i} pontos keresés", cur.fetchone()[0], sum(t == text for _, t in rows))
+        check(f"{label} {i} exact search", cur.fetchone()[0], sum(t == text for _, t in rows))
     cur.execute("SELECT count(*) FROM users")
-    check(f"{label} users tábla ép", cur.fetchone()[0], 1)
+    check(f"{label} users table intact", cur.fetchone()[0], 1)
 
 
 def main():
@@ -86,7 +86,7 @@ def main():
         with psycopg.connect(a.pg) as con:
             database("PostgreSQL", con, "%s", [s.format("TEMP") for s in setup])
             con.rollback()
-    print(f"{len(names)} név, {len(invalid)} hibás bemenet, {len(hostile)} támadó szöveg; {count} ellenőrzés, {len(fails)} hiba")
+    print(f"{len(names)} names, {len(invalid)} invalid inputs, {len(hostile)} hostile texts; {count} checks, {len(fails)} failed")
     print("\n".join(fails))
     sys.exit(bool(fails))
 

@@ -1,16 +1,16 @@
-//! SPEC 3: a bemenet ellenőrzése.
+//! SPEC 3: input validation.
 
 use crate::fold::{category, script};
 use icu_normalizer::DecomposingNormalizerBorrowed;
 use icu_properties::props::{GeneralCategory as Gc, GeneralCategoryGroup as Group, Script};
 use std::fmt;
 
-/// Leghosszabb elfogadott név, Unicode-kódpontban.
+/// Longest accepted name, in Unicode code points.
 pub const MAX_LENGTH: usize = 1000;
-/// Egy betűn ennél több egymásra halmozott jel már jelzést ad.
+/// More stacked marks than this on one letter raise a flag.
 pub const MAX_STACKED_MARKS: usize = 5;
 
-/// Visszautasítás oka. Szándékosan nem tartalmazza a nevet, hogy az ne kerüljön naplóba.
+/// Why a name was rejected. Deliberately leaves out the name, so it cannot end up in logs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum NameError {
@@ -39,7 +39,7 @@ impl fmt::Display for NameError {
 
 impl std::error::Error for NameError {}
 
-/// Jelzés: a név eltárolható, de az alkalmazás figyelmet kérhet rá.
+/// A flag: the name can be stored, but the application may want to draw attention to it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[non_exhaustive]
 pub enum Flag {
@@ -66,15 +66,15 @@ impl Flag {
     }
 }
 
-/// Bájtok értelmezése szigorú UTF-8-ként.
+/// Decodes bytes as strict UTF-8.
 pub fn decode(raw: &[u8]) -> Result<&str, NameError> {
     std::str::from_utf8(raw).map_err(|_| NameError::InvalidEncoding)
 }
 
-/// SPEC 3.1. Siker esetén a szöveg változatlanul tárolható.
+/// SPEC 3.1. On success the text can be stored unchanged.
 pub fn validate(text: &str) -> Result<(), NameError> {
-    // A hosszt nézzük először, hogy óriási bemenet se kerüljön sok munkába,
-    // de a hibakódok sorrendje a leírást követi.
+    // The length is measured without counting past the limit,
+    // while the order of the error codes follows the specification.
     let too_long = text.chars().nth(MAX_LENGTH).is_some();
     let mut has_content = false;
     for c in text.chars() {
@@ -94,7 +94,7 @@ pub fn validate(text: &str) -> Result<(), NameError> {
     }
 }
 
-/// SPEC 3.2. Az eredmény rendezett és ismétlés nélküli.
+/// SPEC 3.2. The result is sorted and has no duplicates.
 pub fn flags(text: &str) -> Vec<Flag> {
     let mut out = Vec::new();
     if text.chars().any(|c| matches!(c, '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}')) {

@@ -1,10 +1,10 @@
-//! SPEC 4: keresőkulcsok és találat.
+//! SPEC 4: search keys and matching.
 
 use crate::fold::fold_word;
 use crate::name::PersonName;
 use std::collections::BTreeSet;
 
-/// A kulcsszabály változata. Növelni kell, ha bármely név kulcsa megváltozik.
+/// Version of the key rules. Must be increased if the key of any name changes.
 pub const KEY_VERSION: u32 = 1;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -41,7 +41,7 @@ impl KeyKind {
         }
     }
 
-    /// A csoport, amelyen belül a keresett szavaknak egyszerre kell egyezniük.
+    /// The group within which all searched words must match together.
     fn group(self) -> usize {
         match self {
             Self::NameFull | Self::NamePair | Self::NameToken => 0,
@@ -69,7 +69,7 @@ fn is_hyphen(c: char) -> bool {
     matches!(c, '-' | '\u{2010}'..='\u{2014}' | '\u{30FB}' | '\u{00B7}')
 }
 
-/// A szöveg szavai kulcsként; kötőjeles szónál az egész és a darabok is.
+/// The words of the text as keys; for a hyphenated word both the whole and its pieces.
 fn tokens(text: &str, expanded: bool) -> BTreeSet<String> {
     text.split_whitespace()
         .flat_map(|w| std::iter::once(w).chain(w.split(is_hyphen)))
@@ -82,7 +82,7 @@ fn words(text: &str, expanded: bool) -> Vec<String> {
     text.split_whitespace().map(|w| fold_word(w, expanded)).filter(|k| !k.is_empty()).collect()
 }
 
-/// A névhez tartozó kulcsok, rendezve és ismétlés nélkül.
+/// The keys of a name, sorted and without duplicates.
 pub(crate) fn keys(name: &PersonName) -> Vec<Key> {
     use KeyKind::*;
     let mut out = BTreeSet::new();
@@ -119,7 +119,7 @@ pub(crate) fn keys(name: &PersonName) -> Vec<Key> {
     out.into_iter().collect()
 }
 
-/// Előkészített keresés. Az illesztő a `joined` és `words` értékből készít SQL-paramétert.
+/// A prepared search. Adapters turn `joined` and `words` into SQL parameters.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Query {
     joined: String,
@@ -140,7 +140,7 @@ impl Query {
         &self.words
     }
 
-    /// Igaz, ha a keresés nem tartalmaz betűt vagy számot; ilyenkor nincs találat.
+    /// True if the search has no letter or number; it then matches nothing.
     pub fn is_empty(&self) -> bool {
         self.joined.is_empty()
     }

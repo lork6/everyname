@@ -1,50 +1,48 @@
 # everyname
 
-Nyílt forráskódú réteg, amely bármilyen kultúra nevét változtatás nélkül tárolja, és meglévő adatbázisok mellé építhető.
+An open-source layer that stores personal names from any culture unchanged and fits next to existing databases.
 
-*An open-source layer that stores personal names from any culture unchanged and fits next to existing databases. Early prototype; the documentation is in Hungarian for now.*
+**[Try it in your browser](https://lork6.github.io/everyname/)** (in Hungarian for now): enter a name and see how it is stored, sorted and searched. The name never leaves your browser.
 
-**[Próbáld ki a böngésződben](https://lork6.github.io/everyname/)**: írj be egy nevet, és nézd meg, hogyan tárolja, rendezi és keresi a rendszer. A beírt név nem hagyja el a böngésződet.
+## Status
 
-## Állapot
+Early prototype. The shared core works, but there is no database adapter or finished language package yet, so do not use it in production. No native speaker has reviewed the expected results of the test names yet.
 
-Korai próbaváltozat. A közös mag működik, de adatbázis-illesztő és kész nyelvi csomag még nincs, ezért éles rendszerbe még ne építsd be. A tesztnevek elvárt eredményeit anyanyelvi beszélők még nem nézték át.
+## Layout
 
-## Felépítés
-
-| Hely | Tartalom |
+| Path | Content |
 | --- | --- |
-| `spec/` | A pontos szabályok és a névrekord gépi leírása |
-| `testdata/` | Tesztnevek, rögzített keresőkulcsok, visszautasítandó és támadó bemenetek |
-| `core/` | Közös mag (Rust). Névszabály csak itt lehet |
-| `bindings/javascript/` | A mag WebAssembly-változata |
-| `demo/` | A kipróbálható oldal |
-| `tools/` | Ellenőrző megvalósítás Pythonban és a hozzá tartozó próbák |
+| `spec/` | The exact rules and the machine-readable name record |
+| `testdata/` | Test names, pinned search keys, inputs to reject and hostile inputs |
+| `core/` | Shared core (Rust). Name rules live only here |
+| `bindings/javascript/` | WebAssembly build of the core |
+| `demo/` | The demo page |
+| `tools/` | Reference implementation in Python and the checks built on it |
 
-## Tesztek
+## Tests
 
-GitHubon minden módosításnál lefutnak. A próbaoldal csak akkor frissül, ha mind hibátlan.
+They run on GitHub for every change. The demo page is updated only if all of them pass.
 
 ```
-cargo test -p everyname-core                   # a mag
+cargo test -p everyname-core                   # the core
 pip install jsonschema "psycopg[binary]"
-python3 tools/check.py                         # szabályok és SQLite
-python3 tools/check.py --pg "dbname=teszt"     # PostgreSQL is, ideiglenes táblákkal
-python3 tools/mutate.py                        # elrontott szabályok lebuktatása
-python3 tools/compare.py                       # a mag és a referencia összevetése
+python3 tools/check.py                         # rules and SQLite
+python3 tools/check.py --pg "dbname=test"      # PostgreSQL too, with temporary tables
+python3 tools/mutate.py                        # checks that broken rules are caught
+python3 tools/compare.py                       # compares the core with the reference
 ```
 
-A próbaoldal helyben:
+The demo page locally:
 
 ```
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.131 --locked
 demo/build.sh && python3 -m http.server -d _site
-npm ci --prefix demo/test && node demo/test/site.mjs    # telepített Chrome kell hozzá
+npm ci --prefix demo/test && node demo/test/site.mjs    # needs Chrome installed
 ```
 
-## Új tesztnév
+## Adding a test name
 
-Ha egy nevet rosszul kezel a rendszer, először tesztnév lesz belőle a `tools/make_names.py` fájlban (támadó szövegnél: `tools/make_attacks.py`), és csak utána készül a javítás. A kulcsokat a `tools/make_keys.py` rögzíti, és megtagadja a felülírást, ha a `key_version` nem nőtt.
+If the system handles a name badly, it first becomes a test name in `tools/make_names.py` (hostile text: `tools/make_attacks.py`), and only then is the fix written. `tools/make_keys.py` pins the keys and refuses to overwrite them unless `key_version` was increased. The Hungarian notes shown on the demo page are in `demo/notes.hu.json`.
 
-Licenc: Apache-2.0.
+License: Apache-2.0.
