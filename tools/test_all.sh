@@ -56,7 +56,7 @@ failed=0 rows=()
 for n in "${!names[@]}"; do
   if wait "${pids[$n]}"; then result=passed; else result=FAILED; failed=1; echo "--- ${names[$n]}"; cat "$tmp/$n.log"; fi
   # Only lines that state a result; cargo prints one per test file.
-  detail=$(grep -E "^test result: .* [1-9][0-9]* passed|checks, |caught$|names compared|cases, |^Demo page" "$tmp/$n.log" | sed -E 's/^test result: ok\. ([0-9]+ passed; [0-9]+ failed).*/\1/' | paste -sd, | sed 's/,/, /g')
+  detail=$(grep -E "^test result: .* [1-9][0-9]* passed|checks, |caught$|names compared|cases, |^Demo page" "$tmp/$n.log" | sed -E 's/^test result: ok\. ([0-9]+ passed; [0-9]+ failed).*/\1/' | paste -sd'|' | sed 's/|/; /g')
   rows+=("| ${names[$n]} | $result | $detail |")
 done
 
