@@ -37,9 +37,17 @@ try {
   // single field: the name is unchanged and is found without accents or apostrophes
   await page.fill("#full", "Zoë D’Arcy");
   assert.equal(await result.locator(".name").textContent(), "Zoë D’Arcy");
+  // the format can be chosen on the single-field form too, without touching the name
+  assert.ok(await page.locator("#format").isVisible());
+  assert.match(await result.textContent(), /ElrendezésNincs megadva/);
+  await page.selectOption("#format", "given_surname");
+  assert.equal(await page.inputValue("#full"), "Zoë D’Arcy");
+  assert.match(await result.textContent(), /ElrendezésUtónév, vezetéknévEltárolva: az utónév áll elöl/);
+  assert.match(await result.textContent(), /first_name: \(üres\)/); // no guessing where the name splits
   if (shots) await page.screenshot({ path: join(shots, "single-field.png") });
   await page.click("#form button[type=submit]");
   assert.deepEqual(await search("darcy zoe"), ["Zoë D’Arcy"]);
+  assert.match(await page.locator("#list small").textContent(), /utónév, vezetéknév/);
 
   // several fields: the composed name can be edited, and the edited form is kept
   await page.check("[value=multi]");
@@ -50,7 +58,9 @@ try {
   if (shots) await page.screenshot({ path: join(shots, "multi-field.png") });
   await page.fill("#full", "Anna Kovács");
   assert.equal(await result.locator(".name").textContent(), "Anna Kovács");
-  await page.selectOption("#format", "given_surname");
+  await page.selectOption("#format", "given_surname"); // the parts stay, the order follows the format
+  assert.equal(await page.inputValue("#part-surname"), "Kovács");
+  assert.equal(await page.inputValue("#full"), "Anna Kovács");
   await page.selectOption("#format", "surname_given");
   await page.fill("#part-surname", "王");
   await page.fill("#part-given", "小明");
@@ -58,6 +68,12 @@ try {
   await page.selectOption("#format", "single");
   await page.fill("#part-one", "徳仁");
   assert.equal(await result.locator(".name").textContent(), "徳仁");
+
+  // an example keeps the chosen form and sets the format
+  await page.locator("#examples button", { hasText: "Björk" }).click();
+  assert.equal(await page.inputValue("#format"), "given_patronymic");
+  assert.equal(await page.inputValue("#part-patronymic"), "Guðmundsdóttir");
+  assert.equal(await page.inputValue("#full"), "Björk Guðmundsdóttir");
 
   // hostile text is shown as text, an invalid name gets a clear message
   await page.check("[value=single]");
@@ -79,6 +95,8 @@ try {
   await page.fill("#full", "a".repeat(1000));
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "horizontal scrolling at 360 pixels");
   await page.fill("#full", "Björk Guðmundsdóttir");
+  const box = await page.locator("#format").boundingBox();
+  assert.ok(box && box.y + box.height < 740, "the format list must be on the first screen of a phone");
   if (shots) await page.screenshot({ path: join(shots, "mobile.png"), fullPage: true });
 
   assert.deepEqual(problems, []);

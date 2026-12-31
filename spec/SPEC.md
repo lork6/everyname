@@ -138,8 +138,9 @@ The company chooses between two forms. Both save into the same data model, so it
 ### 7.1 Single-field form, the recommended default
 
 1. **Full name** (required): "Write it the way you usually do."
-2. **What should we call you?** (optional)
-3. **Parts of the name:** shown only where really needed, for example on a plane ticket.
+2. **Format of the name** (optional): the same list as in 7.2. It only sets `name_order` (and the language for Icelandic names); the full name is not split. If the person chooses `single`, the full name also becomes `given`.
+3. **What should we call you?** (optional)
+4. **Parts of the name:** shown only where really needed, for example on a plane ticket.
 
 ### 7.2 Multi-field form, the familiar layout
 

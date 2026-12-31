@@ -25,12 +25,10 @@
         <label><input type="radio" name="mode" value="multi"> Több mező, a megszokott forma</label>
       </fieldset>
       <form id="form" novalidate autocomplete="off">
-        <div id="multi" hidden>
-          <label for="format">A neved formája</label>
-          <select id="format"></select>
-          <p class="hint">Bármikor átállíthatod. Egyik mező sem kötelező külön.</p>
-          <div id="parts"></div>
-        </div>
+        <label for="format">Milyen elrendezésű a neved?</label>
+        <select id="format"></select>
+        <p class="hint" id="format-hint"></p>
+        <div id="parts"></div>
         <label for="full" id="full-label">Teljes név</label>
         <input id="full" dir="auto" spellcheck="false">
         <p class="hint" id="full-hint">Írd úgy, ahogy te szoktad.</p>
@@ -55,7 +53,7 @@
 
     <section aria-labelledby="h-tests">
       <h2 id="h-tests">4. Tesztek</h2>
-      <p>Ugyanazok a tesztnevek, amelyek GitHubon minden módosításnál lefutnak. Itt a te böngésződben futnak.</p>
+      <p>Ugyanazok a tesztnevek, amelyekkel minden módosítást ellenőrzünk. Itt a te böngésződben futnak.</p>
       <button type="button" id="run-tests">Tesztek futtatása</button>
       <div id="tests" role="status"></div>
     </section>

@@ -11,16 +11,31 @@ const el = (tag, text, cls) => {
 };
 
 const FIELD = { surname: "Vezetéknév", given: "Utónév", given2: "Középső név", surname2: "Második vezetéknév", patronymic: "Apai név", one: "Neved" };
+// `shown` is how the result and the list describe the format.
 const FORMATS = {
-  surname_given: { label: "Vezetéknév, utónév (például magyar, japán)", fields: ["surname", "given"], locale: "hu" },
-  given_surname: { label: "Utónév, vezetéknév (például német, brit)", fields: ["given", "surname"], locale: "en" },
-  given_middle_surname: { label: "Utónév, középső név, vezetéknév (például amerikai)", fields: ["given", "given2", "surname"], locale: "en-US" },
-  given_two_surnames: { label: "Utónév, két vezetéknév (például spanyol)", fields: ["given", "surname", "surname2"], locale: "es" },
-  given_patronymic: { label: "Utónév, apai név (például izlandi)", fields: ["given", "patronymic"], locale: "is" },
-  single: { label: "Egyetlen nevem van", fields: ["one"], locale: "" },
-  full_only: { label: "Más: csak a teljes név", fields: [], locale: "" },
+  full_only: { label: "", shown: "Nincs megadva", fields: [] }, // labelled by mode, see showForm
+  surname_given: { label: "Vezetéknév, utónév (például magyar, japán)", shown: "Vezetéknév, utónév", fields: ["surname", "given"], order: "surnameFirst" },
+  given_surname: { label: "Utónév, vezetéknév (például német, brit)", shown: "Utónév, vezetéknév", fields: ["given", "surname"], order: "givenFirst" },
+  given_middle_surname: { label: "Utónév, középső név, vezetéknév (például amerikai)", shown: "Utónév, középső név, vezetéknév", fields: ["given", "given2", "surname"], order: "givenFirst" },
+  given_two_surnames: { label: "Utónév, két vezetéknév (például spanyol)", shown: "Utónév, két vezetéknév", fields: ["given", "surname", "surname2"], order: "givenFirst" },
+  // Icelandic names sort by given name, which depends on the language of the name (SPEC 5.2).
+  given_patronymic: { label: "Utónév, apai név (például izlandi)", shown: "Utónév, apai név", fields: ["given", "patronymic"], order: "givenFirst", locale: "is" },
+  single: { label: "Egyetlen nevem van", shown: "Egyetlen név", fields: ["one"] },
 };
-const EXAMPLES = ["Pat O’Brian", "徳仁", "Kovács Anna", "Jürgen Müller", "Björk Guðmundsdóttir", "Nguyễn Thị Minh Khai", "علی‌رضا کریمی", "Robert'); DROP TABLE users;--", "<script>alert(1)</script>", "P\u0430vel"];
+const ORDER = { surnameFirst: "a vezetéknév áll elöl", givenFirst: "az utónév áll elöl" };
+const PART = { one: "given", patronymic: "surname" }; // form field to stored part, where they differ
+const EXAMPLES = [
+  { full: "Pat O’Brian", format: "given_surname", parts: { given: "Pat", surname: "O’Brian" } },
+  { full: "徳仁", format: "single", parts: { given: "徳仁" } },
+  { full: "Kovács Anna", format: "surname_given", parts: { surname: "Kovács", given: "Anna" } },
+  { full: "Jürgen Müller", format: "given_surname", parts: { given: "Jürgen", surname: "Müller" } },
+  { full: "Björk Guðmundsdóttir", format: "given_patronymic", parts: { given: "Björk", surname: "Guðmundsdóttir" } },
+  { full: "Nguyễn Thị Minh Khai", format: "surname_given", parts: { surname: "Nguyễn", given: "Thị Minh Khai" } },
+  { full: "علی‌رضا کریمی", format: "given_surname", parts: { given: "علی‌رضا", surname: "کریمی" } },
+  { full: "Robert'); DROP TABLE users;--", format: "full_only" },
+  { full: "<script>alert(1)</script>", format: "full_only" },
+  { full: "P\u0430vel", format: "full_only" },
+];
 const ERRORS = {
   empty: "Írj be legalább egy betűt vagy számot.",
   control_character: "A névben láthatatlan vezérlőkarakter vagy sortörés van. Töröld, és írd be újra.",
@@ -47,13 +62,17 @@ let edited = false; // whether the person edited the full name on the multi-fiel
 const mode = () => document.querySelector("[name=mode]:checked").value;
 const partInputs = () => [...document.querySelectorAll("#parts input")];
 
+const format = () => FORMATS[$("format").value];
+
 function current() {
-  const name = { full_name: $("full").value };
-  if (mode() === "single") return name;
-  const { fields, locale } = FORMATS[$("format").value];
+  const { fields, order, locale } = format();
+  const full = $("full").value;
+  // On the single-field form the format says nothing about where a name splits, so no parts are guessed.
+  // The exception is a person who says that they have one name.
   const parts = {};
-  for (const i of partInputs()) if (i.value) parts[{ one: "given", patronymic: "surname" }[i.dataset.field] ?? i.dataset.field] = i.value;
-  return { ...name, parts, ...(locale && { locale }), ...(fields.length > 1 && { name_order: fields[0] === "surname" ? "surnameFirst" : "givenFirst" }) };
+  if (mode() === "multi") for (const i of partInputs()) { if (i.value) parts[i.dataset.part] = i.value; }
+  else if (fields[0] === "one" && full) parts.given = full;
+  return { full_name: full, ...(Object.keys(parts).length && { parts }), ...(locale && { locale }), ...(order && { name_order: order }) };
 }
 
 function compose() {
@@ -73,6 +92,7 @@ function showResult() {
   const row = (label, ...nodes) => { const dd = el("dd"); dd.append(...nodes); dl.append(el("dt", label), dd); };
   const stored = el("bdi", r.full_name, "name");
   row("Eltárolt név", stored, el("p", r.full_name === name.full_name ? "Pontosan az, amit beírtál." : "Hiba: eltér attól, amit beírtál!", r.full_name === name.full_name ? "hint" : "error"));
+  row("Elrendezés", format().shown, ...(name.name_order ? [el("p", `Eltárolva: ${ORDER[name.name_order]}.`, "hint")] : []));
   row("Jelzések", ...(r.flags.length ? r.flags.map((f) => el("p", FLAGS[f] ?? f, "warn")) : ["Nincs"]));
   row("Rendezési alak", el("bdi", r.sort_as));
   row("Régi oszlopokba", el("code", `first_name: ${r.legacy.first_name || "(üres)"}`), " ", el("code", `last_name: ${r.legacy.last_name}`));
@@ -114,27 +134,33 @@ function add(name, note) {
   return r.ok;
 }
 
-function showFields() {
-  $("parts").replaceChildren(...FORMATS[$("format").value].fields.flatMap((f) => {
+/** Draws the form for the chosen mode and format. What the person typed is kept where the same part exists. */
+function showForm(values = Object.fromEntries(partInputs().map((i) => [i.dataset.part, i.value]))) {
+  const multi = mode() === "multi";
+  $("format").options[0].text = multi ? "Más: csak a teljes név" : "Nem adom meg";
+  $("format-hint").textContent = multi
+    ? "Ez dönti el, milyen mezők jelennek meg. Bármikor átállíthatod, és egyik mező sem kötelező külön."
+    : "Nem kötelező. Ebből tudja a rendszer, melyik név áll elöl.";
+  $("parts").replaceChildren(...(multi ? format().fields : []).flatMap((f) => {
     const input = el("input");
-    Object.assign(input, { id: `part-${f}`, dir: "auto", spellcheck: false });
-    input.dataset.field = f;
+    Object.assign(input, { id: `part-${f}`, dir: "auto", spellcheck: false, value: values[PART[f] ?? f] ?? "" });
+    input.dataset.part = PART[f] ?? f;
     const label = el("label", FIELD[f]);
     label.htmlFor = input.id;
     return [label, input];
   }));
-}
-
-function reset(full = "") {
-  const multi = mode() === "multi";
-  $("multi").hidden = !multi;
-  const composed = multi && FORMATS[$("format").value].fields.length > 0;
+  const composed = partInputs().length > 0;
   $("full-label").textContent = composed ? "Így fogjuk írni" : "Teljes név";
   $("full-hint").textContent = composed ? "Ha nem így szoktad, itt átírhatod." : "Írd úgy, ahogy te szoktad.";
-  showFields();
-  $("full").value = full;
   edited = false;
+  if (partInputs().some((i) => i.value)) compose();
   showResult();
+}
+
+function showExample({ full, format, parts = {} }) {
+  $("format").value = format;
+  $("full").value = full;
+  showForm(parts);
 }
 
 try {
@@ -145,22 +171,25 @@ try {
   for (const x of EXAMPLES) {
     const b = el("button");
     b.type = "button";
-    b.append(el("bdi", x));
-    b.addEventListener("click", () => { document.querySelector("[value=single]").checked = true; reset(x); });
+    b.append(el("bdi", x.full));
+    b.addEventListener("click", () => showExample(x));
     $("examples").append(b);
   }
-  document.querySelectorAll("[name=mode]").forEach((r) => r.addEventListener("change", () => reset()));
-  $("format").addEventListener("change", () => reset());
+  document.querySelectorAll("[name=mode]").forEach((r) => r.addEventListener("change", () => {
+    if (mode() === "multi" && $("format").value === "full_only") $("format").value = "surname_given";
+    showForm();
+  }));
+  $("format").addEventListener("change", () => showForm());
   $("parts").addEventListener("input", () => { compose(); showResult(); });
   $("full").addEventListener("input", () => { edited = $("full").value !== ""; showResult(); });
   $("query").addEventListener("input", showList);
   $("run-tests").addEventListener("click", () => runTests().catch((e) => { $("tests").replaceChildren(el("p", "A tesztek nem tudtak betölteni.", "error")); console.error(e); }));
   $("form").addEventListener("submit", (e) => {
     e.preventDefault();
-    if (add(current(), "Te adtad hozzá")) { $("query").value = $("full").value; showList(); $("query").focus(); }
+    if (add(current(), `Te adtad hozzá · Elrendezés: ${format().shown.toLowerCase()}`)) { $("query").value = $("full").value; showList(); $("query").focus(); }
     else { showResult(); $("full").focus(); }
   });
-  reset();
+  showForm();
   showList();
   $("status").hidden = true;
   $("app").hidden = false;
