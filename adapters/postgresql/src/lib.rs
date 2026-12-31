@@ -310,8 +310,8 @@ impl Store {
         let keys = b.sql(&self.keys);
         let mut found = Vec::new();
         if !query.is_empty() {
-            let starts = b.starts_with("k", query.joined());
-            let mut ids = format!("SELECT k.name_id FROM {keys} k WHERE {starts}");
+            let whole: Vec<_> = query.joined().iter().map(|j| format!("({})", b.starts_with("k", j))).collect();
+            let mut ids = format!("SELECT k.name_id FROM {keys} k WHERE {}", whole.join(" OR "));
             let mut words = query.words().to_vec();
             // The longest word is usually the rarest, so the search starts from it.
             words.sort_by_key(|w| (std::cmp::Reverse(w.chars().count()), w.clone()));
@@ -490,7 +490,7 @@ mod tests {
     fn placeholders_match_parameters() {
         let record = Record::from(PersonName::new("Kovács Anna").unwrap());
         let long = "x".repeat(300);
-        for query in ["anna", "kovacs anna", "a a", "?", "", &format!("{long} {long}y")] {
+        for query in ["anna", "kovacs anna", "Dr. Kovács Anna", "a a", "?", "", &format!("{long} {long}y")] {
             for style in [ParamStyle::Format, ParamStyle::Numbered] {
                 let s = store(style);
                 for st in [s.save("1", &record), s.update(1, &record), s.rekey(1, &record.name),

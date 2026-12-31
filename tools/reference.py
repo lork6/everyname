@@ -5,7 +5,7 @@ Uses only the Python standard library. The Rust core must give the same results.
 import re
 import unicodedata as ud
 
-KEY_VERSION = 1
+KEY_VERSION = 2
 MAX_LENGTH = 1000          # Unicode code points
 MAX_STACKED_MARKS = 5      # more than this on one base character raises a flag
 
@@ -34,6 +34,9 @@ SCRIPT_EXCEPTIONS = {
     for first, last in ranges
     for c in range(first, last + 1)
 }
+# 4.5: titles that searching and sorting ignore; the second group also has names in it, so it needs the dot
+TITLES = ("dr", "prof", "phd", r"ph\.d", "ifj")
+DOTTED_TITLES = ("id",)
 HYPHENS = set("-\u2010\u2011\u2012\u2013\u2014\u30fb\u00b7")
 MODIFIER_PUNCT = {chr(c) for c in range(0x02B9, 0x02C0)} | {"\u0640"}
 BIDI_CONTROLS = set("\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
@@ -123,6 +126,33 @@ def _fold_word(word: str, expand=False) -> str:
     return ud.normalize("NFC", "".join(out))
 
 
+def without_titles(text: str):
+    """4.5: the text without titles, or None if there is none or nothing else is left."""
+    title = "(?:" + "|".join([rf"(?:{t})\.?" for t in TITLES] + [rf"(?:{t})\." for t in DOTTED_TITLES]) + ")"
+    match = lambda pattern, word: re.match(pattern, word, re.IGNORECASE | re.ASCII)
+    kept = []
+    for word in text.split():
+        while word:
+            if match(rf"{title},?\Z", word):
+                word = ""
+            elif (m := match(rf"{title},?(?<=[.,])", word)) and ud.category(word[m.end()])[0] == "L":
+                word = word[m.end():]
+            elif m := match(rf"(.+),{title},*\Z", word):
+                word = m[1]
+            else:
+                break
+        if word:
+            kept.append(word)
+    if kept == text.split() or not full_key(" ".join(kept)):
+        return None
+    return " ".join(kept).rstrip(",")
+
+
+def forms(text: str) -> list:
+    """The text itself and, if it has titles, the text without them."""
+    return [t for t in (text, without_titles(text)) if t is not None]
+
+
 def tokens(text: str, expand=False) -> list:
     out = []
     for word in text.split():
@@ -147,9 +177,9 @@ def full_key(text: str, expand=False) -> str:
 def keys(name: dict) -> list:
     """The (kind, key) pairs of a name, sorted."""
     out = set()
-    sources = [("name", name["full_name"])]
+    sources = [("name", t) for t in forms(name["full_name"])]
     if name.get("reading"):
-        sources.append(("reading", name["reading"]))
+        sources += [("reading", t) for t in forms(name["reading"])]
     for prefix, text in sources:
         for expand in (False, True):
             suffix = "_expanded" if expand else ""
@@ -162,19 +192,20 @@ def keys(name: dict) -> list:
     # The given parts are searchable too: this is how 小明 finds 王小明, written without a space.
     p = name.get("parts") or {}
     for part in ("given", "given2", "surname", "surname2"):
-        for expand in (False, True):
-            toks = tokens(p.get(part, ""), expand)
-            if not expand or toks != tokens(p.get(part, "")):
-                out.update(("name_token" + ("_expanded" if expand else ""), t) for t in toks)
+        for text in forms(p.get(part, "")):
+            for expand in (False, True):
+                toks = tokens(text, expand)
+                if not expand or toks != tokens(text):
+                    out.update(("name_token" + ("_expanded" if expand else ""), t) for t in toks)
     return sorted(out)
 
 
 def matches(name: dict, query: str) -> bool:
     """4.4: a match if the joined search starts a key, or every searched word starts a word key."""
-    q_full = full_key(query)
-    if not q_full:
+    if not full_key(query):
         return False
-    q_words = [w for w in (_fold_word(w) for w in query.split()) if w]
+    q_full = tuple(full_key(q) for q in forms(query))
+    q_words = [w for w in (_fold_word(w) for w in forms(query)[-1].split()) if w]
     ks = keys(name)
     groups = {}
     for kind, key in ks:
@@ -192,12 +223,13 @@ def sort_as(name: dict) -> str:
     if name.get("sort_as"):
         return name["sort_as"]
     if name.get("reading"):
-        return name["reading"]
+        return forms(name["reading"])[-1]
     p = name.get("parts") or {}
-    if not p.get("surname") or len(name["full_name"].split()) < 2 or (name.get("locale") or "").split("-")[0] in GIVEN_FIRST_SORT:
-        return name["full_name"]
+    full = forms(name["full_name"])[-1]
+    if not p.get("surname") or len(full.split()) < 2 or (name.get("locale") or "").split("-")[0] in GIVEN_FIRST_SORT:
+        return full
     order = ("surname", "surname2", "given", "given2", "surname_prefix")
-    return " ".join(p[k] for k in order if p.get(k))
+    return " ".join(forms(p[k])[-1] for k in order if p.get(k))
 
 
 def legacy(name: dict) -> dict:

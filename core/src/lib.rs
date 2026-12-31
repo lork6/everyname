@@ -5,6 +5,7 @@
 mod fold;
 mod keys;
 mod name;
+mod titles;
 mod validate;
 
 pub use keys::{Key, KeyKind, Query, KEY_VERSION};
