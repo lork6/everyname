@@ -10,6 +10,43 @@ pub enum NameOrder {
     SurnameFirst,
 }
 
+impl NameOrder {
+    pub const ALL: [Self; 2] = [Self::GivenFirst, Self::SurnameFirst];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::GivenFirst => "givenFirst",
+            Self::SurnameFirst => "surnameFirst",
+        }
+    }
+}
+
+/// What the person uses this name for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum NameUse {
+    Official,
+    #[default]
+    Usual,
+    Nickname,
+    /// A former name. It can be sensitive, so searches leave it out unless asked.
+    Old,
+    Temporary,
+}
+
+impl NameUse {
+    pub const ALL: [Self; 5] = [Self::Official, Self::Usual, Self::Nickname, Self::Old, Self::Temporary];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Official => "official",
+            Self::Usual => "usual",
+            Self::Nickname => "nickname",
+            Self::Old => "old",
+            Self::Temporary => "temporary",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Origin {
     /// Given or confirmed by the person.
@@ -17,6 +54,17 @@ pub enum Origin {
     Person,
     /// Carried over from old data, not confirmed yet.
     Migrated,
+}
+
+impl Origin {
+    pub const ALL: [Self; 2] = [Self::Person, Self::Migrated];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Person => "person",
+            Self::Migrated => "migrated",
+        }
+    }
 }
 
 /// Optional name parts. The system never fills them in by guessing.
@@ -54,6 +102,7 @@ pub struct PersonName {
     full_name: String,
     locale: Option<String>,
     name_order: Option<NameOrder>,
+    name_use: NameUse,
     parts: Parts,
     call_me: Option<String>,
     reading: Option<String>,
@@ -78,6 +127,7 @@ impl PersonName {
             full_name: checked(full_name)?,
             locale: None,
             name_order: None,
+            name_use: NameUse::Usual,
             parts: Parts::default(),
             call_me: None,
             reading: None,
@@ -93,6 +143,11 @@ impl PersonName {
 
     pub fn with_order(mut self, order: NameOrder) -> Self {
         self.name_order = Some(order);
+        self
+    }
+
+    pub fn with_use(mut self, name_use: NameUse) -> Self {
+        self.name_use = name_use;
         self
     }
 
@@ -134,6 +189,10 @@ impl PersonName {
         self.name_order
     }
 
+    pub fn name_use(&self) -> NameUse {
+        self.name_use
+    }
+
     pub fn origin(&self) -> Origin {
         self.origin
     }
@@ -148,6 +207,11 @@ impl PersonName {
 
     pub fn reading(&self) -> Option<&str> {
         self.reading.as_deref()
+    }
+
+    /// The sort form set by hand, if any. `sort_as` gives the form to use.
+    pub fn manual_sort_as(&self) -> Option<&str> {
+        self.sort_as.as_deref()
     }
 
     pub fn flags(&self) -> Vec<Flag> {

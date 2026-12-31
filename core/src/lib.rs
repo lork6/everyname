@@ -8,5 +8,5 @@ mod name;
 mod validate;
 
 pub use keys::{Key, KeyKind, Query, KEY_VERSION};
-pub use name::{LegacyName, NameOrder, Origin, Parts, PersonName};
-pub use validate::{decode, flags, validate, Flag, NameError, MAX_LENGTH, MAX_STACKED_MARKS};
+pub use name::{LegacyName, NameOrder, NameUse, Origin, Parts, PersonName};
+pub use validate::{decode, flags, is_locale, validate, Flag, NameError, MAX_LENGTH, MAX_STACKED_MARKS};

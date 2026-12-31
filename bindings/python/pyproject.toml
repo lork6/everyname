@@ -1,0 +1,21 @@
+[build-system]
+requires = ["maturin>=1.17,<2"]
+build-backend = "maturin"
+
+[project]
+name = "everyname"
+version = "0.1.0"
+description = "Stores personal names from any culture unchanged and searchable, next to existing tables"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+
+[project.optional-dependencies]
+postgresql = ["psycopg>=3.1"]
+
+[project.scripts]
+everyname = "everyname.__main__:main"
+
+[tool.maturin]
+module-name = "everyname._everyname"
+python-source = "python"

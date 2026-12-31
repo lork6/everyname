@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
-      - run: cargo test --locked -p everyname-core
+      - run: cargo test --locked -p everyname-core -p everyname-postgresql
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
   rules:
@@ -43,6 +43,14 @@ jobs:
       - run: rustup toolchain install stable --profile minimal && rustup default stable
       - name: Compare the Rust core with the reference on every Unicode character
         run: python3 tools/compare.py
+      - run: .venv/bin/pip install "./bindings/python[postgresql]" asyncpg==0.*
+      - run: .venv/bin/python bindings/python/tests/test_name.py
+      - name: Test the PostgreSQL adapter and the example
+        env:
+          EVERYNAME_PG: host=localhost user=postgres dbname=postgres
+        run: |
+          .venv/bin/python bindings/python/tests/test_postgresql.py
+          bash examples/test.sh .venv/bin/python
 
   site:
     name: WebAssembly and demo page

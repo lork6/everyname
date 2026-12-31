@@ -131,6 +131,12 @@ These are derived columns. The name is not assembled from them.
 
 If a program writes around the layer, the `key_version` of the record becomes empty. The maintenance command recomputes these. Changing an old column does not modify `full_name`; it marks the record for review.
 
+Until the keys are recomputed, the old keys of a rewritten name are not used, and the name is found only if the search text equals `full_name`.
+
+### 6.3 Former names
+
+A name marked `old`, or whose `valid_to` has passed, can be sensitive. Searches leave it out unless the application asks for it.
+
 ## 7. Input form
 
 The company chooses between two forms. Both save into the same data model, so it is possible to switch later without losing data.

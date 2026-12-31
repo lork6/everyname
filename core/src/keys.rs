@@ -24,6 +24,10 @@ pub enum KeyKind {
 }
 
 impl KeyKind {
+    /// The keys of single words. All searched words must match within one of these kinds.
+    pub const TOKENS: [Self; 4] =
+        [Self::NameToken, Self::NameTokenExpanded, Self::ReadingToken, Self::ReadingTokenExpanded];
+
     pub fn as_str(self) -> &'static str {
         match self {
             Self::NameFull => "name_full",
@@ -52,10 +56,7 @@ impl KeyKind {
     }
 
     fn is_token(self) -> bool {
-        matches!(
-            self,
-            Self::NameToken | Self::NameTokenExpanded | Self::ReadingToken | Self::ReadingTokenExpanded
-        )
+        Self::TOKENS.contains(&self)
     }
 }
 

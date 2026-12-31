@@ -6,7 +6,7 @@ The `demo/` page (in Hungarian for now) lets you enter a name and see how it is 
 
 ## Status
 
-Early prototype. The shared core works, but there is no database adapter or finished language package yet, so do not use it in production. No native speaker has reviewed the expected results of the test names yet.
+Early prototype. The shared core works, and names can be saved and searched in PostgreSQL from Python. Nothing is published as a package yet and the table layout can still change, so do not use it in production. No native speaker has reviewed the expected results of the test names yet.
 
 ## Layout
 
@@ -15,8 +15,11 @@ Early prototype. The shared core works, but there is no database adapter or fini
 | `spec/` | The exact rules and the machine-readable name record |
 | `testdata/` | Test names, pinned search keys, inputs to reject and hostile inputs |
 | `core/` | Shared core (Rust). Name rules live only here |
+| `adapters/postgresql/` | Tables and queries for PostgreSQL (Rust, only writes SQL) |
+| `bindings/python/` | Python package: names, PostgreSQL, the `everyname` command. [How to use it](bindings/python/README.md) |
 | `bindings/javascript/` | WebAssembly build of the core |
 | `demo/` | The demo page |
+| `examples/` | A small address book in Python and PostgreSQL |
 | `tools/` | Reference implementation in Python and the checks built on it |
 
 ## Tests
@@ -32,12 +35,16 @@ Run it before every pull request and paste the summary it prints into the descri
 The checks one by one:
 
 ```
-cargo test -p everyname-core                   # the core
+cargo test -p everyname-core -p everyname-postgresql
 pip install jsonschema "psycopg[binary]"
 python3 tools/check.py                         # rules and SQLite
 python3 tools/check.py --pg "dbname=test"      # PostgreSQL too, with temporary tables
 python3 tools/mutate.py                        # checks that broken rules are caught
 python3 tools/compare.py                       # compares the core with the reference
+pip install "./bindings/python[postgresql]" asyncpg
+python3 bindings/python/tests/test_name.py
+EVERYNAME_PG="dbname=test" python3 bindings/python/tests/test_postgresql.py    # in a new schema
+python3 tools/bench_postgresql.py --pg "dbname=test"    # search times on a million names
 ```
 
 ## Demo page
