@@ -20,7 +20,7 @@ trap cleanup EXIT
 fail() { echo "$1" >&2; exit 1; }
 
 # Preparation
-python3 -m venv "$tmp/venv" && "$tmp/venv/bin/pip" install -q --disable-pip-version-check jsonschema==4.26.0 "psycopg[binary]==3.*" || fail "Could not install the Python packages."
+python3 -m venv "$tmp/venv" && "$tmp/venv/bin/pip" install -q --disable-pip-version-check jsonschema==4.26.0 "psycopg[binary]==3.*" asyncpg==0.* "maturin==1.17.*" || fail "Could not install the Python packages."
 npm ci --silent --prefix demo/test || fail "Could not install the demo test packages."
 if [ -z "${PG:-}" ]; then
   # The server binaries are often not on PATH on Debian and Ubuntu.
@@ -43,20 +43,31 @@ check() { # check "<name>" <command...>: runs in the background, output goes to 
   "$@" >"$tmp/$n.log" 2>&1 &
   pids+=($!)
 }
-core() { cargo test --locked -p everyname-core && cargo clippy --locked --workspace --all-targets -- -D warnings; }
+core() { cargo test --locked -p everyname-core -p everyname-postgresql && cargo clippy --locked --workspace --all-targets -- -D warnings; }
 site() { bash demo/build.sh && node bindings/javascript/conformance.mjs _site/pkg && node demo/test/site.mjs; }
 
-check "Rust core: tests and clippy" core
+# Builds the package, installs it and runs its tests and the example on the server.
+python_package() {
+  local py="$tmp/venv/bin/python"
+  PATH="$tmp/venv/bin:$PATH" "$tmp/venv/bin/maturin" build --locked --quiet -m bindings/python/Cargo.toml -i "$py" -o "$tmp/wheels" &&
+    "$tmp/venv/bin/pip" install -q --disable-pip-version-check "$tmp"/wheels/*.whl &&
+    "$py" bindings/python/tests/test_name.py &&
+    EVERYNAME_PG="$PG" "$py" bindings/python/tests/test_postgresql.py &&
+    EVERYNAME_PG="$PG" bash examples/test.sh "$py"
+}
+
+check "Rust core and adapter: tests and clippy" core
 check "Rules, SQLite and PostgreSQL" "$tmp/venv/bin/python" tools/check.py --pg "$PG"
 check "Broken rules are caught" "$tmp/venv/bin/python" tools/mutate.py
 check "Core and reference agree" python3 tools/compare.py
+check "Python package and PostgreSQL adapter" python_package
 check "WebAssembly and demo page" site
 
 failed=0 rows=()
 for n in "${!names[@]}"; do
   if wait "${pids[$n]}"; then result=passed; else result=FAILED; failed=1; echo "--- ${names[$n]}"; cat "$tmp/$n.log"; fi
   # Only lines that state a result; cargo prints one per test file.
-  detail=$(grep -E "^test result: .* [1-9][0-9]* passed|checks, |caught$|names compared|cases, |^Demo page" "$tmp/$n.log" | sed -E 's/^test result: ok\. ([0-9]+ passed; [0-9]+ failed).*/\1/' | paste -sd'|' | sed 's/|/; /g')
+  detail=$(grep -E "^test result: .* [1-9][0-9]* passed|checks, |caught$|^Ran [0-9]+ tests|^Example|names compared|cases, |^Demo page" "$tmp/$n.log" | sed -E 's/^test result: ok\. ([0-9]+ passed; [0-9]+ failed).*/\1/' | paste -sd'|' | sed 's/|/; /g')
   rows+=("| ${names[$n]} | $result | $detail |")
 done
 

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["core", "bindings/javascript"]
+members = ["core", "adapters/postgresql", "bindings/javascript", "bindings/python"]
 
 [profile.release]
 lto = true

@@ -94,6 +94,14 @@ pub fn validate(text: &str) -> Result<(), NameError> {
     }
 }
 
+/// Whether the text has the form of a BCP 47 language tag, as in `person-name.schema.json`.
+pub fn is_locale(text: &str) -> bool {
+    text.split('-').enumerate().all(|(i, part)| match i {
+        0 => (2..=8).contains(&part.len()) && part.bytes().all(|b| b.is_ascii_alphabetic()),
+        _ => (1..=8).contains(&part.len()) && part.bytes().all(|b| b.is_ascii_alphanumeric()),
+    })
+}
+
 /// SPEC 3.2. The result is sorted and has no duplicates.
 pub fn flags(text: &str) -> Vec<Flag> {
     let mut out = Vec::new();
@@ -142,4 +150,15 @@ fn has_stacked_marks(text: &str) -> bool {
         };
         run > MAX_STACKED_MARKS
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_locale;
+
+    #[test]
+    fn locales() {
+        assert!(["hu", "zh-Latn", "en-IE", "es-419", "sl-rozaj-biske"].into_iter().all(is_locale));
+        assert!(!["", "h", "hu_HU", "hu-", "-hu", "1a", "hu\0", "magyarország"].into_iter().any(is_locale));
+    }
 }
