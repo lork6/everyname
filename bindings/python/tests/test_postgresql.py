@@ -86,6 +86,7 @@ class SharedTestData(Database):
         queries = {q for c in cases for q in c["expected"]["found_by"] + c["expected"]["not_found_by"]}
         queries |= {c["input"] for c in load("hostile")["cases"]}
         queries |= {"", " ", "%", "_", "a%", "\\", "'", "a a", "a\nb", "a\0b", "\U0010ffff", "anna anna kov"}
+        queries |= {f"{t} {q}" for t in ("Dr.", "ifj.", "id") for q in ("anna", "Kovács Anna", "kovacs i")}
         rng = random.Random(1)
         texts = [n.full_name for n in names.values()] + [n.reading for n in names.values() if n.reading]
         for _ in range(1500):
@@ -139,6 +140,13 @@ class SaveAndSearch(Database):
         self.assertEqual(self.search("anna"), ["Anna Today"])
         self.assertEqual(self.search("anna", include_old=True), ["Anna Expired", "Anna Old", "Anna Today"])
 
+    def test_titles_do_not_decide_the_order(self):
+        ordered = ["Ács Anna dr.", "ifj. Bakos Anna", "Fazekas Anna", "Dr. Kovács Anna", "Prof. Dr. Varga Anna PhD"]
+        for n in reversed(ordered):
+            self.save(n)
+        self.assertEqual(self.search("anna"), ordered)
+        self.assertEqual(self.search("Dr. Fazekas Anna"), ["Fazekas Anna"])
+
     def test_order_and_limit(self):
         for n in ("Zoltán", "Ödön", "Oszkár", "Őze", "Ozora", "Csaba", "Cvetko"):
             self.save(PersonName(n + " X"))
@@ -184,7 +192,7 @@ class SaveAndSearch(Database):
         self.conn.execute("ANALYZE person_name, person_name_key")
         for mode in ("force_custom_plan", "force_generic_plan"):
             self.conn.execute(f"SET plan_cache_mode = {mode}")
-            for query in ("bacadu", "bacadu fagiha"):
+            for query in ("bacadu", "bacadu fagiha", "Dr. bacadu", "Dr. bacadu fagiha"):
                 sql, params = Store(schema=self.schema, paramstyle="numeric_dollar").search(query)
                 values = ", ".join(psycopg.sql.Literal(p).as_string(self.conn) for p in params)
                 self.conn.execute(f"PREPARE q AS {sql}")

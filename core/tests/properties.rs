@@ -34,7 +34,17 @@ proptest! {
     #[test]
     fn keys_are_stable_when_folded_again(s in "[\\p{L}\\p{M}\\p{N}]{1,20}") {
         let once = Query::new(&s);
-        let twice = Query::new(once.joined());
+        let twice = Query::new(&once.joined().concat());
         prop_assert_eq!(twice.joined(), once.joined());
+    }
+
+    #[test]
+    fn titles_do_not_change_what_is_found(s in "[\\p{L}\\p{M}\\p{N}' -]{1,40}", t in "(Dr|dr\\.|Prof\\. Dr\\.|PhD|ifj\\.|id\\.)") {
+        prop_assume!(!Query::new(&s).is_empty());
+        for (titled, plain) in [(format!("{t} {s}"), &s), (format!("{s} {t}"), &s)] {
+            let (Ok(a), Ok(b)) = (PersonName::new(titled.clone()), PersonName::new(plain.clone())) else { continue };
+            prop_assert!(a.matches(plain) && b.matches(&titled) && a.matches(&titled));
+            prop_assert_eq!(a.full_name(), titled);
+        }
     }
 }

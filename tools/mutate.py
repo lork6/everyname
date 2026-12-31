@@ -23,6 +23,10 @@ muts += [("hyphens", "HYPHENS", {"\x00"}), ("modifier punctuation", "MODIFIER_PU
          ("stacked marks", "MAX_STACKED_MARKS", 6), ("stricter stacked marks", "MAX_STACKED_MARKS", 1),
          ("Thai and Icelandic sorting", "GIVEN_FIRST_SORT", set()), ("pairs", "pairs", lambda *a: []),
          ("removal of every mark", "MARK_STRIP", ("",))]
+for t in ref.TITLES:
+    muts.append((f"title {t}", "TITLES", tuple(x for x in ref.TITLES if x != t)))
+muts += [("title id", "DOTTED_TITLES", ()), ("id without a dot", "TITLES", (*ref.TITLES, "id")),
+         ("every title is a name", "without_titles", lambda text: None)]
 alive = []
 for label, attr, value in muts:
     old = getattr(ref, attr); setattr(ref, attr, value)

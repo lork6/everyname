@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "key_version": 1,
+  "key_version": 2,
   "cases": [
     {
       "id": "ja-mononym",
@@ -188,10 +188,14 @@
           "kovacs",
           "anna",
           "Anna Kovács",
-          "kovács a"
+          "kovács a",
+          "Dr. Kovács Anna",
+          "kovacs anna dr",
+          "Prof. Dr. Kovács Anna PhD"
         ],
         "not_found_by": [
-          "kovats"
+          "kovats",
+          "Dr. Kovats Anna"
         ],
         "sort_as": "Kovács Anna",
         "legacy": {
@@ -1489,6 +1493,333 @@
         "legacy": {
           "first_name": "",
           "last_name": "שָׂרָה"
+        }
+      }
+    },
+    {
+      "id": "hu-title-first",
+      "checks": "Title before the name: kept, but not used for sorting",
+      "name": {
+        "full_name": "Dr. Kovács Anna",
+        "locale": "hu"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "kovacs anna",
+          "Anna Kovács",
+          "Dr. Kovács Anna",
+          "dr kovacs",
+          "ifj. Kovács Anna",
+          "kovacsanna"
+        ],
+        "not_found_by": [
+          "dr szabo"
+        ],
+        "sort_as": "Kovács Anna",
+        "legacy": {
+          "first_name": "",
+          "last_name": "Dr. Kovács Anna"
+        }
+      }
+    },
+    {
+      "id": "hu-title-last",
+      "checks": "Title after the name",
+      "name": {
+        "full_name": "Kovács Anna dr.",
+        "locale": "hu"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "kovacs anna",
+          "Dr. Kovács Anna",
+          "anna dr"
+        ],
+        "not_found_by": [
+          "dr. nagy anna"
+        ],
+        "sort_as": "Kovács Anna",
+        "legacy": {
+          "first_name": "",
+          "last_name": "Kovács Anna dr."
+        }
+      }
+    },
+    {
+      "id": "hu-title-inside",
+      "checks": "Title inside a married name",
+      "name": {
+        "full_name": "Kovácsné dr. Nagy Anna",
+        "locale": "hu"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "Kovácsné Nagy Anna",
+          "dr. nagy anna",
+          "kovacsnenagy"
+        ],
+        "not_found_by": [
+          "dr. nagy eva"
+        ],
+        "sort_as": "Kovácsné Nagy Anna",
+        "legacy": {
+          "first_name": "",
+          "last_name": "Kovácsné dr. Nagy Anna"
+        }
+      }
+    },
+    {
+      "id": "hu-title-no-space",
+      "checks": "No space after the title",
+      "name": {
+        "full_name": "Dr.Kovács Anna",
+        "locale": "hu"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "kovacs anna",
+          "anna kovacs",
+          "Dr. Kovács Anna",
+          "Dr.Kovács"
+        ],
+        "not_found_by": [
+          "dr.szabo"
+        ],
+        "sort_as": "Kovács Anna",
+        "legacy": {
+          "first_name": "",
+          "last_name": "Dr.Kovács Anna"
+        }
+      }
+    },
+    {
+      "id": "hu-titles-several",
+      "checks": "Several titles, given as parts too",
+      "name": {
+        "full_name": "Prof. Dr. Kovács Anna PhD",
+        "locale": "hu",
+        "name_order": "surnameFirst",
+        "parts": {
+          "title": "Prof. Dr.",
+          "surname": "Kovács",
+          "given": "Anna",
+          "credentials": "PhD"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "kovacs anna",
+          "Kovács Anna dr.",
+          "prof kovacs"
+        ],
+        "not_found_by": [
+          "prof. dr. phd szabo"
+        ],
+        "sort_as": "Kovács Anna",
+        "legacy": {
+          "first_name": "Anna",
+          "last_name": "Kovács"
+        }
+      }
+    },
+    {
+      "id": "en-title-comma",
+      "checks": "Title after a comma",
+      "name": {
+        "full_name": "Pat Murphy, Ph.D.",
+        "locale": "en-IE"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "pat murphy",
+          "Dr Pat Murphy",
+          "Pat Murphy,PhD"
+        ],
+        "not_found_by": [
+          "pat morphy"
+        ],
+        "sort_as": "Pat Murphy",
+        "legacy": {
+          "first_name": "",
+          "last_name": "Pat Murphy, Ph.D."
+        }
+      }
+    },
+    {
+      "id": "hu-title-junior",
+      "checks": "Junior, before the name",
+      "name": {
+        "full_name": "ifj. Kovács István",
+        "locale": "hu"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "kovacs istvan",
+          "ifj kovacs",
+          "id. Kovács István"
+        ],
+        "not_found_by": [
+          "ifj. nagy istvan"
+        ],
+        "sort_as": "Kovács István",
+        "legacy": {
+          "first_name": "",
+          "last_name": "ifj. Kovács István"
+        }
+      }
+    },
+    {
+      "id": "hu-title-senior",
+      "checks": "Senior, before the name",
+      "name": {
+        "full_name": "id. Kovács István",
+        "locale": "hu"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "kovacs istvan",
+          "id. kovacs",
+          "kovacsistvan"
+        ],
+        "not_found_by": [
+          "id. nagy istvan"
+        ],
+        "sort_as": "Kovács István",
+        "legacy": {
+          "first_name": "",
+          "last_name": "id. Kovács István"
+        }
+      }
+    },
+    {
+      "id": "hu-title-in-surname",
+      "checks": "Title typed into the surname field",
+      "name": {
+        "full_name": "Dr. Kovács Anna",
+        "locale": "hu",
+        "name_order": "surnameFirst",
+        "parts": {
+          "surname": "Dr. Kovács",
+          "given": "Anna"
+        }
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "kovacs anna",
+          "Dr. Kovács"
+        ],
+        "not_found_by": [
+          "dr. kovats"
+        ],
+        "sort_as": "Kovács Anna",
+        "legacy": {
+          "first_name": "Anna",
+          "last_name": "Dr. Kovács"
+        }
+      }
+    },
+    {
+      "id": "hu-title-lookalike",
+      "checks": "Names that begin like a title",
+      "name": {
+        "full_name": "Drágffy Idrisz",
+        "locale": "hu"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "dragffy",
+          "idrisz",
+          "Dr. Drágffy Idrisz"
+        ],
+        "not_found_by": [
+          "agffy",
+          "risz"
+        ],
+        "sort_as": "Drágffy Idrisz",
+        "legacy": {
+          "first_name": "",
+          "last_name": "Drágffy Idrisz"
+        }
+      }
+    },
+    {
+      "id": "ar-title-is-name",
+      "checks": "Id is a real name; it is a title only with a dot",
+      "name": {
+        "full_name": "Id Mohamed",
+        "locale": "ar-Latn"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "id",
+          "Id Mohamed",
+          "mohamed id"
+        ],
+        "not_found_by": [
+          "id ahmed"
+        ],
+        "sort_as": "Id Mohamed",
+        "legacy": {
+          "first_name": "",
+          "last_name": "Id Mohamed"
+        }
+      }
+    },
+    {
+      "id": "title-only",
+      "checks": "A name that consists only of a title word",
+      "name": {
+        "full_name": "Prof",
+        "locale": "en"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "Prof",
+          "prof."
+        ],
+        "not_found_by": [
+          "dr"
+        ],
+        "sort_as": "Prof",
+        "legacy": {
+          "first_name": "",
+          "last_name": "Prof"
+        }
+      }
+    },
+    {
+      "id": "en-initials",
+      "checks": "Initials that look like a title",
+      "name": {
+        "full_name": "D.R. Smith",
+        "locale": "en-GB"
+      },
+      "expected": {
+        "flags": [],
+        "found_by": [
+          "smith",
+          "D.R. Smith",
+          "dr smith"
+        ],
+        "not_found_by": [
+          "r smith"
+        ],
+        "sort_as": "D.R. Smith",
+        "legacy": {
+          "first_name": "",
+          "last_name": "D.R. Smith"
         }
       }
     }

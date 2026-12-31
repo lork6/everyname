@@ -42,6 +42,7 @@ with psycopg.connect("dbname=shop") as conn:
 - A text that cannot be a name (empty, control characters, over 1000 characters) raises `InvalidName`. Its `code` gives the reason; the name is never in the message.
 - Each call is one SQL statement, so a name and its keys are always saved together.
 - Names marked `old` or no longer valid are left out of the search unless you pass `include_old=True`.
+- Common titles (dr., prof., PhD, ifj., id.) are stored but ignored: "Dr. Kovács Anna" also finds Kovács Anna, and both are sorted under K.
 - Results are sorted by the `collation` of the store, for example `Store(collation="hu-x-icu")`.
 - For asyncpg use `Store(paramstyle="numeric_dollar")`.
 

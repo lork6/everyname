@@ -1,6 +1,6 @@
 # everyname: specification
 
-Version: 0.1 (draft) · key rules: `key_version` 1 · 2026-12-30
+Version: 0.1 (draft) · key rules: `key_version` 2 · 2026-12-31
 
 This document defines how the layer stores, searches, sorts and returns names. The Rust core, the language packages and the database adapters must follow it. If this document and `testdata/` disagree, that is a bug, and the two must be reconciled.
 
@@ -99,6 +99,16 @@ The search text is turned into keys as described in 4.2. A name matches if, with
 
 Typo-tolerant search and ranking are part of the next version.
 
+### 4.5 Titles
+
+Searching and sorting ignore these titles, in any position and in any letter case: `dr`, `prof`, `phd` (also `ph.d`), `ifj`, `id`. A dot may follow. `full_name`, the parts and the old columns always keep them.
+
+- `id` is a title only when a dot follows, because Id is also a real name.
+- A title is a whole word, so Drágffy has none. It may also be attached to the name: at its beginning with a dot or comma before a letter (`Dr.Kovács`), or at its end after a comma (`Kovács,PhD`).
+- If nothing else remains, the text is a name and nothing is ignored.
+- **Keys:** if a text has titles, the keys of 4.1 are made both from the whole text and from the text without titles. The names can therefore still be found by title.
+- **Search:** the joined search text is tried both with and without titles. The searched words are those without titles. "Dr. Kovács Anna" therefore also finds Kovács Anna.
+
 ## 5. Display and sorting
 
 ### 5.1 Display
@@ -107,7 +117,7 @@ The full form is always `full_name`, unchanged. Short and addressing forms will 
 
 ### 5.2 Sort form
 
-The first rule that applies is used:
+The first rule that applies is used. Titles (4.5) are left out everywhere except from `sort_as`:
 
 1. `sort_as`, if present.
 2. `reading`, if present.
@@ -174,6 +184,7 @@ Rules:
 ## 8. Open questions
 
 - **Native review:** no native speaker has reviewed the expected results in any language yet.
+- **More titles:** the list in 4.5 is short on purpose. Titles of several words (`Dr. med.`, `Ph. D.`) and with a hyphen (`Dr.-Ing.`), and titles of other languages, are not covered yet. An addition needs a new `key_version`.
 - **Vietnamese sorting:** custom may call for sorting by given name; it is currently by surname.
 - **Cyrillic `й`:** becomes `и` in the key. This gives broader matches; we need to decide whether that is a problem.
 - **Simplified and traditional Chinese:** not linked yet.

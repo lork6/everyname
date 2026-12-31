@@ -49,7 +49,7 @@ fn names() {
     let (data, golden) = (load("names.json"), load("keys.json"));
     assert_eq!(golden["key_version"], KEY_VERSION);
     let cases = data["cases"].as_array().unwrap();
-    assert!(cases.len() >= 55, "the number of test names must not shrink");
+    assert!(cases.len() >= 68, "the number of test names must not shrink");
     for c in cases {
         let (id, e, name) = (c["id"].as_str().unwrap(), &c["expected"], build(&c["name"]));
         assert_eq!(name.full_name(), c["name"]["full_name"], "{id}");

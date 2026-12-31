@@ -39,17 +39,25 @@ def every_character():
 def random_names(count, rng):
     letters = [c for case in CASES for c in case["name"]["full_name"] + case["name"].get("reading", "")]
     special = list(" -'’・·\u0301\u0308\u200d\u200c\u202e\u0640<=ßŒÅåøØÞþŞıİ\ufb01Ⅷ٣ガ")
+    titles = ["Dr.", "dr", "PROF.", "PhD", "ph.d.", "ifj.", "id", "Id.", "Dr.,", ",", "."]
     word = lambda k: "".join(rng.choice(letters if rng.random() < .8 else special) for _ in range(rng.randint(1, k)))
     for _ in range(count):
         n = {"full_name": word(14)}
+        titled = rng.random() < .4  # titles with or without a space, in any position
+        if titled:
+            n["full_name"] = "".join(rng.choice([*titles, " ", " ", word(4)]) for _ in range(rng.randint(1, 8)))
         if rng.random() < .3:
             n["reading"] = word(8)
         if rng.random() < .5:
             n["parts"] = {p: word(6) for p in ("given", "given2", "surname", "surname2", "surname_prefix") if rng.random() < .5}
+            if titled and "surname" in n["parts"]:
+                n["parts"]["surname"] = rng.choice(titles) + rng.choice(["", " "]) + n["parts"]["surname"]
         if rng.random() < .3:
             n["locale"] = rng.choice(["hu", "is", "th", "is-IS"])
         start = rng.randrange(len(n["full_name"]))
         query = n["full_name"][start:start + rng.randint(1, 6)] if rng.random() < .7 else word(4)
+        if rng.random() < .2:
+            query = rng.choice(titles) + rng.choice(["", " "]) + query
         yield {"name": n, "query": query}
 
 

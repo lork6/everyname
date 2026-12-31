@@ -1,6 +1,7 @@
 //! SPEC 2, 5.2 and 6.1: the name record and the forms derived from it.
 
 use crate::keys::{keys, Key, Query};
+use crate::titles::without_titles;
 use crate::validate::{flags, validate, Flag, NameError};
 use std::fmt;
 
@@ -116,6 +117,11 @@ fn checked(text: impl Into<String>) -> Result<String, NameError> {
     Ok(text)
 }
 
+/// The text without titles (SPEC 4.5), or the text itself if it has none.
+fn untitled(text: &str) -> String {
+    without_titles(text).unwrap_or_else(|| text.into())
+}
+
 fn join(parts: &[&Option<String>]) -> String {
     parts.iter().filter_map(|p| p.as_deref()).collect::<Vec<_>>().join(" ")
 }
@@ -228,18 +234,23 @@ impl PersonName {
 
     /// SPEC 5.2: the text to sort by; comparing it by a language's alphabet comes afterwards.
     pub fn sort_as(&self) -> String {
-        if let Some(s) = self.sort_as.as_ref().or(self.reading.as_ref()) {
+        if let Some(s) = &self.sort_as {
             return s.clone();
+        }
+        if let Some(s) = &self.reading {
+            return untitled(s);
         }
         let language = self.locale.as_deref().and_then(|l| l.split('-').next()).unwrap_or("");
         let p = &self.parts;
+        let full = untitled(&self.full_name);
         if p.surname.is_none()
-            || self.full_name.split_whitespace().nth(1).is_none()
+            || full.split_whitespace().nth(1).is_none()
             || ["is", "th"].iter().any(|l| language.eq_ignore_ascii_case(l))
         {
-            return self.full_name.clone();
+            return full;
         }
-        join(&[&p.surname, &p.surname2, &p.given, &p.given2, &p.surname_prefix])
+        let parts = [&p.surname, &p.surname2, &p.given, &p.given2, &p.surname_prefix];
+        parts.into_iter().flatten().map(|p| untitled(p)).collect::<Vec<_>>().join(" ")
     }
 
     /// SPEC 6.1.

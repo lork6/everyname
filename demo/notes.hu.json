@@ -53,5 +53,18 @@
   "ar-alef-maqsura": "Szóvégi ى és ي",
   "ar-teh-marbuta": "Szóvégi ة és ه, nyújtójellel is",
   "ja-saki": "Tokiói 﨑 változat",
-  "he-niqqud": "Héber pontozás megmarad, kereséshez nem kell"
+  "he-niqqud": "Héber pontozás megmarad, kereséshez nem kell",
+  "hu-title-first": "Cím a név előtt: megmarad, de a névsorban nem számít",
+  "hu-title-last": "Cím a név után",
+  "hu-title-inside": "Cím az asszonynév közepén",
+  "hu-title-no-space": "Nincs szóköz a cím után",
+  "hu-titles-several": "Több cím",
+  "en-title-comma": "Cím vessző után",
+  "hu-title-junior": "Ifjabb, a név előtt",
+  "hu-title-senior": "Idősebb, a név előtt",
+  "hu-title-in-surname": "Cím a vezetéknév mezőjében",
+  "hu-title-lookalike": "Címhez hasonlóan kezdődő nevek",
+  "ar-title-is-name": "Az Id valódi név is, csak ponttal számít címnek",
+  "title-only": "Csak egy címnek látszó szóból álló név",
+  "en-initials": "Címnek látszó kezdőbetűk"
 }
